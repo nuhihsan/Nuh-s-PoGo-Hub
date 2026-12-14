@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-14",
+ "checked": "2026-12-15",
  "items": [
   {
    "kind": "box",
@@ -31,13 +31,6 @@
   },
   {
    "kind": "ticket",
-   "name": "GO Pass Deluxe: Champions Celebration",
-   "price": "US$4.99 (US$6.99 with +6 Ranks)",
-   "what": "Deluxe GO Pass track for the Pokémon Champions Celebration event",
-   "until": "Mon 14 Dec, 8:00 PM local time"
-  },
-  {
-   "kind": "ticket",
    "name": "Clone Special Raid Day ticket",
    "price": "US$4.99",
    "what": "Up to 14 extra Raid Passes, better Rare Candy XL odds, +50% raid XP, 2× raid Stardust. Giftable to Great Friends.",
@@ -49,6 +42,13 @@
    "price": "US$1.99",
    "what": "¼ hatch distance, a Star Piece, two Super Incubators",
    "until": "Sat 26 Dec, 5:00 PM local time"
+  },
+  {
+   "kind": "ticket",
+   "name": "Treecko Community Day Classic Special Research",
+   "price": "US$1.99",
+   "what": "3 Special Background Treecko encounters, extra Treecko encounters, a Premium Battle Pass and a Rare Candy XL",
+   "until": "Sat 2 Jan 2027, 5:00 PM local time"
   },
   {
    "kind": "ticket",
