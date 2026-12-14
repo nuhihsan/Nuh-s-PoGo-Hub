@@ -1,5 +1,16 @@
 [
  {
+  "title": "Monthly Content Update Jan2027",
+  "id": "monthly-content-update-jan2027",
+  "date": "",
+  "points": [
+   "Weather Boost Visuals: Weather-boosted wild Pokémon will have updated visuals on the Map.",
+   "The January content update brings events like Winter Marathon: Warming Up, Gone Fishing, and two Super Mega Raid Days!",
+   "Additional Pokémon GO Gameplay and Quality-of-Life Updates The following gameplay and quality-of-life updates will be available in Pokémon GO starting December 14, 2026."
+  ],
+  "auto": true
+ },
+ {
   "title": "January 2027 Community Day Classic: Treecko",
   "id": "communitydayclassic-treecko-jan-2027",
   "date": "Sat 2 Jan 2027, 2:00 PM to 5:00 PM local time",
@@ -126,16 +137,6 @@
    "Wild: Slowpoke, Shellder, Wingull, Slakoth and rare Snorlax; later Hoppip, Lotad, Shroomish and Alolan Exeggutor.",
    "Pyukumuku debuted in 3-star raids.",
    "Mega Slowbro could reach Super Max Level."
-  ]
- },
- {
-  "title": "Explore freely with Choose Your Path Timed Research during Daydream Destinations!",
-  "id": "choose-your-path-daydream-destinations-2026",
-  "date": "15–21 Dec, 12–18 Jan, 26 Jan–1 Feb, 16–21 Feb",
-  "points": [
-   "Runs in weeks without a big event, from 10:00 AM Tuesday to 8:00 PM local time at the end of the week.",
-   "Each week pick one path: Explore, Catch or Battle. Your pick sets that week's tasks and bonuses.",
-   "Finish and claim before it expires; the deadline follows the time zone where you claimed it."
   ]
  }
 ]
