@@ -1,0 +1,29 @@
+name: Phone alerts
+
+on:
+  schedule:
+    - cron: "13 0 * * *"    # 8:13 AM Malaysia time: today's events and raids
+    - cron: "23 9 * * *"    # 5:23 PM Malaysia time: tonight's events
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: morning or evening
+        default: morning
+
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    if: ${{ vars.NTFY_TOPIC != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send alert
+        env:
+          TOPIC: ${{ vars.NTFY_TOPIC }}
+          MODE: ${{ github.event.inputs.mode || (github.event.schedule == '13 0 * * *' && 'morning' || 'evening') }}
+        run: |
+          msg="$(python3 notify.py "$MODE")"
+          echo "$msg"
+          if [ "$msg" != "NOTHING_TODAY" ]; then
+            if [ "$MODE" = "morning" ]; then title="Pokémon GO today"; else title="Pokémon GO tonight"; fi
+            curl -s -H "Title: $title" -H "Tags: zap" -H "Click: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/" -d "$msg" "https://ntfy.sh/$TOPIC"
+          fi

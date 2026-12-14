@@ -1,0 +1,144 @@
+{
+ "checked": "2026-12-14",
+ "items": [
+  {
+   "kind": "box",
+   "name": "Daily Free Box",
+   "price": "Free",
+   "what": "2 Poké Balls, 2 Great Balls",
+   "until": "Resets daily"
+  },
+  {
+   "kind": "box",
+   "name": "Rookie Trio",
+   "price": "US$1.49",
+   "what": "1 Incense, 1 Lucky Egg, 1 Egg Incubator",
+   "until": "While listed"
+  },
+  {
+   "kind": "box",
+   "name": "Link Charges (600)",
+   "price": "250 PokéCoins",
+   "what": "600 Link Charges for joining Mega Raids in person or remotely (16% off vs the 200 pack)",
+   "until": "While listed"
+  },
+  {
+   "kind": "box",
+   "name": "Link Charges (200)",
+   "price": "100 PokéCoins",
+   "what": "200 Link Charges",
+   "until": "While listed"
+  },
+  {
+   "kind": "ticket",
+   "name": "GO Pass Deluxe: Champions Celebration",
+   "price": "US$4.99 (US$6.99 with +6 Ranks)",
+   "what": "Deluxe GO Pass track for the Pokémon Champions Celebration event",
+   "until": "Mon 14 Dec, 8:00 PM local time"
+  },
+  {
+   "kind": "ticket",
+   "name": "Clone Special Raid Day ticket",
+   "price": "US$4.99",
+   "what": "Up to 14 extra Raid Passes, better Rare Candy XL odds, +50% raid XP, 2× raid Stardust. Giftable to Great Friends.",
+   "until": "Sat 19 Dec, 11:59 PM local time"
+  },
+  {
+   "kind": "ticket",
+   "name": "Chingling Hatch Day Timed Research",
+   "price": "US$1.99",
+   "what": "¼ hatch distance, a Star Piece, two Super Incubators",
+   "until": "Sat 26 Dec, 5:00 PM local time"
+  },
+  {
+   "kind": "ticket",
+   "name": "GO Pass Deluxe: Winter Holiday",
+   "price": "US$4.99 (US$6.99 with +6 Ranks)",
+   "what": "2× Stardust from Gifts and a free daily Raid Pass from Gyms, plus Deluxe rewards",
+   "until": "Mon 28 Dec, 8:00 PM local time"
+  },
+  {
+   "kind": "ticket",
+   "name": "GO Pass Deluxe: December",
+   "price": "US$7.99 (US$9.99 with +10 Ranks)",
+   "what": "Timed Incubator at Rank 20, a Super Incubator, 50 Gifts a day, extra encounters",
+   "until": "Tue 5 Jan, 10:00 AM local time"
+  },
+  {
+   "kind": "web",
+   "name": "Web Store: Ultra Ticket Boxes",
+   "price": "Same price as the ticket",
+   "what": "Clone Raid Day box adds a Premium Battle Pass; Chingling Hatch Day box adds a Lucky Egg. Web Store GO Pass Deluxe purchases include bonus Ultra Balls and Premium Battle Passes.",
+   "until": "Until each event's ticket closes"
+  },
+  {
+   "kind": "code",
+   "name": "LEGOxPOKEMONGOxCAP",
+   "price": "Free code",
+   "what": "LEGO Pokémon cap, 3 each of Pinap, Razz and Nanab Berries, 1,000 XP, 1,000 Stardust and a Lucky Egg",
+   "until": "No expiry listed"
+  },
+  {
+   "kind": "code",
+   "name": "LEGOxPOKEMONGOxBERRIES",
+   "price": "Free code",
+   "what": "10 Poké Balls, 5 Pinap, 5 Razz and 5 Nanab Berries",
+   "until": "No expiry listed"
+  },
+  {
+   "kind": "code",
+   "name": "COMMUNITYMAX10",
+   "price": "Free code",
+   "what": "10 Max Mushrooms",
+   "until": "No expiry listed"
+  },
+  {
+   "kind": "code",
+   "name": "ADIDASxPOKEMON",
+   "price": "Free code",
+   "what": "Adidas shoes avatar item",
+   "until": "16 Jan 2027"
+  },
+  {
+   "kind": "code",
+   "name": "POKEMONGOxCROCSxENCHANTING",
+   "price": "Free code",
+   "what": "Gengar Classic Clog avatar item",
+   "until": "1 Jan 2028"
+  },
+  {
+   "kind": "code",
+   "name": "POKEMONGOxCROCSxMELODY",
+   "price": "Free code",
+   "what": "Jigglypuff platform clog avatar item",
+   "until": "1 Jan 2028"
+  },
+  {
+   "kind": "code",
+   "name": "POKEMONGOxCROCSxELECTRIFYING",
+   "price": "Free code",
+   "what": "Pikachu Classic Clog avatar item",
+   "until": "1 Jan 2028"
+  },
+  {
+   "kind": "code",
+   "name": "MLBxPOKEMONGO2026",
+   "price": "Free code",
+   "what": "MLB T-shirt avatar item",
+   "until": "No expiry listed"
+  },
+  {
+   "kind": "code",
+   "name": "FENDIxFRGMTxPOKEMON",
+   "price": "Free code",
+   "what": "Avatar hoodie",
+   "until": "No expiry listed"
+  }
+ ],
+ "fx": {
+  "usd_myr": 4.173,
+  "fx_date": "2026-12-11",
+  "coin100_myr": 1.9,
+  "coin_src": "Malaysian App Store price for 100 PokéCoins"
+ }
+}

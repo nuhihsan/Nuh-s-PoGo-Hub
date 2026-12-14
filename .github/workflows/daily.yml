@@ -1,0 +1,54 @@
+name: Daily refresh
+
+on:
+  schedule:
+    - cron: "47 22 * * *"   # 6:47 AM Malaysia time
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["site/**", "news/**", "build.py", "tools/**", ".github/workflows/daily.yml"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Backup news (only adds posts that have no summary yet)
+        run: python3 tools/news_fallback.py || true
+      - name: Rebuild raids, counters, events and pictures
+        run: python3 build.py
+      - name: Save news and keep the schedule alive
+        run: |
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > news/last_build.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add news
+          git commit -m "Daily data refresh" || echo "nothing to commit"
+          git pull --rebase || true
+          git push || echo "push skipped"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

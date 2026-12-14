@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoGo Raid &amp; News Hub</title>
+<meta name="claude:search" content="A Pokémon GO companion web app with three tabs: events and news, current and upcoming raid bosses with their best counters, and the top attackers for each of the 18 types. Compact tiles with in-game style Pokémon icons open into detail panels. Similar to a raid counter calculator or event calendar.">
+<meta name="theme-color" content="#1565d8">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PoGo Hub">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef3f9,#0b121d);--card:light-dark(#fff,#151f30);--ink:light-dark(#0f1a2a,#e8eef7);--mute:light-dark(#5d6d83,#93a4bb);
+--line:light-dark(#e0e7f0,#22304a);--brand:#1565d8;--acc:#ff5148;--soft:light-dark(#f1f5fb,#1b2840)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--brand);color:#fff;position:sticky;top:0;z-index:5}
+.hin{max-width:960px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.logo{width:28px;height:28px;flex:none}
+h1{font-size:19px;font-weight:800;margin:0;line-height:1.1;flex:1;white-space:nowrap}
+.upd{font-size:12px;opacity:.85;text-align:right}
+.sub{max-width:960px;margin:auto;display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px;scrollbar-width:none}
+.sub[hidden]{display:none}
+.sub::-webkit-scrollbar{display:none}
+.sub button{flex:none;background:#ffffff26;color:#fff;border-radius:99px;padding:7px 13px;font-weight:600;font-size:14px;min-height:36px;white-space:nowrap}
+.sub button[aria-pressed=true]{background:#fff;color:var(--brand)}
+.sub .n{opacity:.7;font-weight:500;margin-left:5px}
+main{max-width:960px;margin:auto;padding:12px 16px}
+section[hidden]{display:none}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{flex:1;max-width:200px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 10px;text-decoration:none;color:var(--mute);font-size:12px;font-weight:600}
+nav.tabs svg{width:24px;height:24px}
+nav.tabs a[aria-current]{color:var(--brand)}
+.sp{display:inline-block;flex:none;background-repeat:no-repeat;background-image:url(sprites.webp)}
+.ti{display:inline-block;flex:none;background:url(types.webp) no-repeat;vertical-align:middle;border-radius:50%}
+.chip{display:inline-flex!important;align-items:center;gap:4px;padding:2px 9px 2px 2px!important}
+.tw{display:flex;justify-content:center;gap:2px;margin-top:4px;align-items:center}
+.tw em{font-style:normal;font-size:10px;color:var(--mute);margin-right:2px}
+.wk{display:grid;gap:6px;margin:0 0 10px}
+.wr{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.wr .m{font-weight:800;font-size:18px;width:64px;flex:none}
+.wr .m small{display:block;font-size:11px;font-weight:500;color:var(--mute)}
+.wr .ts{display:flex;flex-wrap:wrap;gap:4px 10px}
+.wr .ts span{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;text-transform:capitalize}
+.wr.x2 .m{color:var(--acc)}.wr.x1 .m{color:#e08a00}.wr.r .m{color:var(--mute)}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;color:#fff;text-transform:capitalize;margin:2px 3px 2px 0;text-shadow:0 1px 1px #0004}
+.list{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.day{font-size:13px;font-weight:700;color:var(--mute);margin:14px 4px 6px}
+.item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);min-height:58px}
+.item:last-child{border-bottom:0}
+.item:hover{background:var(--soft)}
+.ico{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--soft);overflow:hidden}
+.ico.grp{display:flex;flex-wrap:wrap;place-content:center}
+.ico b{font-size:10px;font-weight:800;color:#fff;text-align:center;line-height:1.1;padding:2px}
+.it{flex:1}
+.it strong{font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.it small{display:block;color:var(--mute);font-size:13px}
+.live{color:var(--acc);font-weight:700}
+.chev{color:var(--mute);flex:none;font-size:20px}
+.empty{color:var(--mute);padding:16px;text-align:center}
+.morebtn{display:block;margin:12px auto 0;color:var(--brand);font-weight:700;padding:10px 16px;min-height:44px}
+.lbl{font-size:13px;font-weight:700;color:var(--mute);margin:4px 4px 8px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.lbl span:last-child{font-weight:400}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;margin-bottom:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 6px 10px;text-align:center;position:relative;scroll-snap-align:start}
+.strip .tile{flex:none;width:112px}
+.tile:hover{border-color:var(--brand)}
+.tile .sp{display:block;margin:4px auto 2px}
+.tile b{display:block;font-size:13px;font-weight:600;line-height:1.2}
+.tile small{display:block;font-size:11px;color:var(--mute);margin-top:3px}
+.tile .tier{position:absolute;top:6px;left:8px;font-size:11px;font-weight:800;color:var(--mute)}
+.tile .hc{margin-top:1px}.tile .hc span{color:var(--ink);font-weight:700}
+.rw{display:flex!important;align-items:center;gap:2px;margin-top:2px}.tile small .bd{margin:2px}
+.tile .when{color:var(--brand);font-weight:700}
+.typesel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.typesel button{border-radius:10px;color:#fff;font-weight:700;font-size:11px;padding:6px 2px;min-height:36px;display:flex;flex-direction:column;align-items:center;gap:2px;text-transform:capitalize;text-shadow:0 1px 2px #0006}
+.typesel button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.matchup{font-size:13px;color:var(--mute);margin:0 4px 8px}
+.opts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute);margin:0 2px 10px}
+.opts button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 11px;min-height:34px;font-weight:600;font-size:13px}
+.opts.sx{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.opts.sx button{flex:none;white-space:nowrap}
+.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .n{width:18px;font-weight:800;color:var(--mute);text-align:center;flex:none}
+.row .it small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{height:6px;border-radius:9px;background:var(--soft);margin-top:4px;overflow:hidden}
+.track div{height:100%;border-radius:9px}
+.dps{font-weight:700;font-size:14px;flex:none;text-align:right;width:52px}
+.dps small{display:block;font-weight:400;font-size:11px;color:var(--mute)}
+.bd{font-size:10px;font-weight:700;padding:1px 5px;border-radius:5px;color:#fff;margin-left:5px;vertical-align:2px}
+.bd.s{background:#6b3fa0}.bd.m{background:#d6336c}
+.scrim{position:fixed;inset:0;background:#0008;z-index:20;display:none}
+.scrim.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:640px;margin:auto;background:var(--bg);border-radius:20px 20px 0 0;max-height:88vh;display:flex;flex-direction:column;transform:translateY(105%);visibility:hidden}
+.sheet.on{transform:none;visibility:visible}
+@media(prefers-reduced-motion:no-preference){.sheet{transition:transform .22s ease,visibility .22s}}
+.sh{display:flex;gap:12px;align-items:center;padding:16px 16px 12px;background:var(--card);border-radius:20px 20px 0 0;border-bottom:1px solid var(--line)}
+.sh h2{margin:0;font-size:20px;line-height:1.15}
+.dx{display:inline-block;flex:none;background:url(dex.webp) no-repeat}
+.nf{display:block;margin:0 0 12px}.nf>span{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;color:var(--mute);margin:0 4px 4px}.nf>span em{font-style:normal;font-weight:500}.nf>span em.over{color:var(--acc)}
+.nf textarea,.nf input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);resize:vertical}
+.cpb{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-weight:700;font-size:12px;color:var(--brand);min-height:30px}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px}.ck input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--brand)}
+.steps{margin:0 0 12px;padding:12px 14px 12px 32px;background:var(--card);border:1px solid var(--line);border-radius:16px;font-size:14px;line-height:1.5}
+.pbtn{display:block;width:100%;background:var(--brand);color:#fff;border-radius:14px;padding:12px;font-weight:700;min-height:46px;margin:10px 0}
+.sin{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:10px}
+.need{font-weight:800;color:var(--brand)}
+.hb{width:40px;height:40px;border-radius:50%;background:#ffffff26;color:#fff;display:grid;place-items:center;flex:none}
+.hb svg{width:22px;height:22px}
+.star{width:40px;height:40px;border-radius:50%;background:var(--soft);flex:none;align-self:flex-start;display:grid;place-items:center;color:var(--mute)}
+.star[aria-pressed=true]{color:#e0a100}
+.star svg{width:22px;height:22px}
+.c .pp{color:var(--ink)}.c .pp b{color:#c2298a;display:inline;font-size:11px}
+.shi{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-left:3px;flex:none}
+.tile .fv{position:absolute;bottom:6px;right:8px;color:#e0a100;width:14px;height:14px}
+.wxg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wxg button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;min-height:84px}
+.wxg button[aria-pressed=true]{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
+.wxg svg{width:30px;height:30px}
+.wxb{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:0 0 10px;font-size:13px}
+.wxb svg{width:26px;height:26px;flex:none}
+.up{position:relative;overflow:hidden;border-radius:20px;padding:14px 16px;color:#fff;display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-bottom:12px;background:linear-gradient(120deg,var(--c1),var(--c2))}
+.up .sp{filter:drop-shadow(0 4px 6px #0005)}
+.up small{display:block;opacity:.85;font-size:12px;font-weight:600}
+.up strong{display:block;font-size:17px;line-height:1.2}
+.up .cd{margin-left:auto;text-align:right;flex:none}
+.up .cd b{display:block;font-size:22px;font-weight:800;line-height:1}
+.tile{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 16%,var(--card)),var(--card) 60%)}
+.sh{background:linear-gradient(120deg,color-mix(in srgb,var(--tc,var(--brand)) 22%,var(--card)),var(--card) 70%)}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:8px auto -8px;flex:none}
+@media(prefers-reduced-motion:no-preference){.tile,.item,.up{transition:transform .12s}.tile:active,.item:active,.up:active{transform:scale(.97)}}
+.x{width:40px;height:40px;border-radius:50%;background:var(--soft);font-size:22px;line-height:1;flex:none;align-self:flex-start}
+.sb{overflow-y:auto;padding:12px 16px 28px}
+.sb p{margin:6px 0}
+.sb ul{margin:4px 0 10px;padding-left:20px}.sb li{margin:4px 0}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;background:var(--card);border-radius:14px;padding:10px 12px;border:1px solid var(--line);margin:0 0 10px;font-size:14px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:500}
+.sb h3{font-size:14px;margin:14px 0 6px;color:var(--mute)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 4px 8px;text-align:center;position:relative}
+.c .sp{display:block;margin:0 auto}
+.c b{display:block;font-size:12px;line-height:1.2;font-weight:600}
+.c small{display:block;font-size:11px;color:var(--mute);line-height:1.25}
+.c i{position:absolute;top:4px;left:6px;font-style:normal;font-size:11px;font-weight:800;color:var(--mute)}
+.c .bd{position:absolute;top:4px;right:4px;margin:0}
+.note{font-size:12px;color:var(--mute);margin-top:12px}
+footer{max-width:960px;margin:auto;padding:12px 16px 20px;font-size:12px;color:var(--mute)}
+@media(min-width:700px){.typesel{grid-template-columns:repeat(9,minmax(0,1fr))}.grid3{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+ <div class="hin">
+  <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff"/><path d="M2 20h36A18 18 0 0 0 2 20z" fill="#ff5148"/><path d="M2 20h36" stroke="#0f1a2a" stroke-width="3"/><circle cx="20" cy="20" r="6" fill="#fff" stroke="#0f1a2a" stroke-width="3"/></svg>
+  <h1 id="ttl">Events</h1>
+  
+  <button id="wxb" class="hb" aria-label="Weather"></button>
+  <button id="srch" aria-label="Search Pokémon" style="width:40px;height:40px;border-radius:50%;background:#ffffff26;color:#fff;display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+ </div>
+ <div class="sub" id="sub" hidden></div>
+</header>
+<main>
+ <section id="v-news"><div id="nbody"></div></section>
+ <section id="v-raids" hidden><div id="rbody"></div></section>
+ <section id="v-field" hidden><div id="fbody"></div></section>
+ <section id="v-shop" hidden><div id="sbody"></div></section>
+ <section id="v-types" hidden>
+  <div class="typesel" id="tsel"></div>
+  <div class="matchup" id="tmatch"></div>
+  <div class="opts" id="topts"></div>
+  <div class="list" id="tlist"></div>
+  <p class="note" id="tnote">Top 10 using both moves of the chosen type against a neutral target, level 40 with best IVs. The bar is the overall score. DPS is damage per second; total is the damage it deals before fainting. Score leans on DPS but rewards bulk, so a tougher Pokémon can outrank a slightly faster one. * marks a legacy move needing an Elite TM.</p>
+ </section>
+</main>
+<footer><b id="upd">Loading…</b><br>Data: ScrapedDuck (LeekDuck events and raids), PvPoke and PokeMiners game data, official Pokémon GO announcements (summarised). Refreshed every morning. Fan-made, not affiliated with Niantic or The Pokémon Company.</footer>
+<nav class="tabs">
+ <a href="#news" data-t="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Events</a>
+ <a href="#raids" data-t="raids"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Raids</a>
+ <a href="#field" data-t="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>Field</a>
+ <a href="#shop" data-t="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h16l-1.5 12h-13z"/><path d="M8 8a4 4 0 0 1 8 0"/></svg>Shop</a>
+ <a href="#types" data-t="types"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Type meta</a>
+</nav>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab" id="grab"></div><div class="sh" id="shH"></div><div class="sb" id="shB"></div></div>
+<script>
+{
+const TC={normal:'#9099a1',fire:'#ff9c54',water:'#4d90d5',electric:'#e6c22e',grass:'#5fbd58',ice:'#5ec3c6',fighting:'#ce4069',poison:'#ab6ac8',ground:'#d97746',flying:'#8fa8dd',psychic:'#f66f71',bug:'#90c12c',rock:'#c5b78c',ghost:'#5269ac',dragon:'#0a6dc4',dark:'#5a5366',steel:'#5a8ea1',fairy:'#ec8fe6'};
+const TYPES=Object.keys(TC);
+const SEm={normal:'',fire:'grass ice bug steel',water:'fire ground rock',electric:'water flying',grass:'water ground rock',ice:'grass ground flying dragon',fighting:'normal ice rock dark steel',poison:'grass fairy',ground:'fire electric poison rock steel',flying:'grass fighting bug',psychic:'fighting poison',bug:'grass psychic dark',rock:'fire ice flying bug',ghost:'psychic ghost',dragon:'dragon',dark:'psychic ghost',steel:'ice rock fairy',fairy:'fighting dragon dark'};
+const NVEm={normal:'rock steel ghost',fire:'fire water rock dragon',water:'water grass dragon',electric:'electric grass dragon ground',grass:'fire grass poison flying bug dragon steel',ice:'fire water ice steel',fighting:'poison flying psychic bug fairy ghost',poison:'poison ground rock ghost steel',ground:'grass bug flying',flying:'electric rock steel',psychic:'psychic steel dark',bug:'fire fighting poison flying ghost steel fairy',rock:'fighting ground steel',ghost:'dark normal',dragon:'steel fairy',dark:'fighting dark fairy',steel:'fire water electric steel',fairy:'fire poison steel'};
+const eff=(a,ds)=>ds.reduce((m,d)=>m*(SEm[a].split(' ').includes(d)?1.6:NVEm[a].split(' ').includes(d)?0.625:1),1);
+const CAT={'raid-battles':'raids','raid-hour':'raids','raid-day':'raids','community-day':'cd','pokemon-spotlight-hour':'cd','event':'events','pokemon-go-tour':'events','season':'events','choose-your-path':'research','timed-research':'research','research':'research','go-pass':'research','go-battle-league':'gbl','max-mondays':'max','max-battles':'max'};
+const CATN={all:'All',raids:'Raids',cd:'Community & Spotlight',events:'Events',research:'Research & Pass',max:'Max Battles',gbl:'Battle League'};
+const CATC={raids:'#e5484d',cd:'#30a46c',events:'#1565d8',research:'#e08a00',max:'#c2298a',gbl:'#6e56cf'};
+const EVN={'community-day':'Community Day','raid-battles':'Raids','raid-hour':'Raid Hour','raid-day':'Raid Day','pokemon-spotlight-hour':'Spotlight Hour','go-battle-league':'Battle League','event':'Event','pokemon-go-tour':'GO Tour','max-mondays':'Max Monday','max-battles':'Max Battles','choose-your-path':'Timed Research','timed-research':'Timed Research','research':'Research','go-pass':'GO Pass','season':'Season'};
+const ICOT={raids:'RAID',cd:'CD',events:'EVENT',research:'TASK',max:'MAX',gbl:'PVP'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let D=null;
+const st=(()=>{try{return JSON.parse(localStorage.getItem('pogo-opts')||'{}')}catch(e){return{}}})();
+const opt=Object.assign({fav:{},wx:'none',ntab:'week',shadow:true,mega:true,legend:true,tier:'All',type:'dragon',cat:'all',shop:'all',fv:'research',egg:'2 km'},st);
+const save=()=>{try{localStorage.setItem('pogo-opts',JSON.stringify(opt))}catch(e){}};
+let wxBack=null,tab='news',later=false,sheetFn=null,showN=6,lastFocus=null;
+
+function sprite(id,size){
+ const s=D.species[id];if(!s||s.i<0)return `<span class="sp" style="width:${size}px;height:${size}px"></span>`;
+ const x=(s.i%D.cols)*size,y=Math.floor(s.i/D.cols)*size;
+ return `<span class="sp" role="img" aria-label="${esc(s.n)}" style="width:${size}px;height:${size}px;background-size:${D.cols*size}px auto;background-position:-${x}px -${y}px"></span>`;
+}
+const TI=Object.fromEntries(TYPES.map((t,i)=>[t,i]));
+const ticon=(t,z)=>TI[t]==null?'':`<span class="ti" role="img" aria-label="${esc(t)}" title="${esc(t)}" style="width:${z}px;height:${z}px;background-size:${18*z}px ${z}px;background-position:-${TI[t]*z}px 0"></span>`;
+const chips=ts=>ts.map(t=>`<span class="chip" style="background:${TC[t]||'#888'}">${ticon(t,18)}${esc(t)}</span>`).join('');
+const dots=ts=>ts.map(t=>ticon(t,18)).join('');
+function matchups(types){const g={};for(const t of TYPES){const m=eff(t,types);if(m!==1){const k=m.toFixed(3);(g[k]=g[k]||[]).push(t)}}
+ return Object.entries(g).map(([k,ts])=>[+k,ts]).sort((a,b)=>b[0]-a[0])}
+const pct=m=>Math.round(m*100)+'%';
+const MLBL=m=>m>2?'Double weak':m>1?'Weak':m>0.5?'Resists':m>0.3?'Strongly resists':'Very strongly resists';
+const MYT='Asia/Kuala_Lumpur';
+// Times ending in Z are UTC; the rest are "local clock" times, shown as Malaysia time (UTC+8).
+function pd(s){if(!s)return null;return new Date(s.endsWith('Z')?s:s.replace(/\.\d+$/,'')+'+08:00')}
+const ymd=d=>new Date(d.getTime()+8*36e5).toISOString().slice(0,10);
+const dayIdx=d=>Math.round((Date.parse(ymd(d))-Date.parse(ymd(new Date())))/864e5);
+const wday=d=>(new Date(Date.parse(ymd(d))).getUTCDay()+6)%7;
+const fmt=d=>d?d.toLocaleString(undefined,{timeZone:MYT,weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'TBA';
+const fmtT=d=>d.toLocaleTimeString(undefined,{timeZone:MYT,hour:'numeric',minute:'2-digit'});
+function rel(ms){const h=Math.round(ms/36e5);if(h<1)return'under an hour';if(h<48)return h+' h';return Math.round(h/24)+' days'}
+function dayKey(d){const n=dayIdx(d);
+ return n===0?'Today':n===1?'Tomorrow':d.toLocaleDateString(undefined,{timeZone:MYT,weekday:'long',day:'numeric',month:'short'})}
+const sname=id=>D.species[id].n.replace(/ \((Shadow|Mega)\)$/,'').replace(/\(Mega (X|Y)\)/,'$1');
+const mv=(id,el)=>esc(D.moves[id]||id)+(el?'*':'');
+const WX={sunny:['Sunny / Clear','grass ground fire'],rainy:['Rainy','water electric bug'],partly:['Partly cloudy','normal rock'],cloudy:['Cloudy','fairy fighting poison'],windy:['Windy','dragon flying psychic'],snow:['Snow','ice steel'],fog:['Fog','dark ghost']};
+const WXI={none:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="16" cy="16" r="10"/><path d="M9 23L23 9"/></svg>',
+sunny:'<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="7" fill="#ffb300"/><g stroke="#ffb300" stroke-width="2.6" stroke-linecap="round"><path d="M16 2v4M16 26v4M2 16h4M26 16h4M6 6l3 3M23 23l3 3M26 6l-3 3M9 23l-3 3"/></g></svg>',
+rainy:'<svg viewBox="0 0 32 32"><path d="M9 19a6 6 0 0 1 1-12 8 8 0 0 1 15 3 5 5 0 0 1-1 9z" fill="#78909c"/><g stroke="#2f80ed" stroke-width="2.6" stroke-linecap="round"><path d="M11 23l-2 5M17 23l-2 5M23 23l-2 5"/></g></svg>',
+partly:'<svg viewBox="0 0 32 32"><circle cx="12" cy="12" r="6" fill="#ffb300"/><path d="M11 26a6 6 0 0 1 1-12 7 7 0 0 1 13 3 4.5 4.5 0 0 1-1 9z" fill="#b0bec5"/></svg>',
+cloudy:'<svg viewBox="0 0 32 32"><path d="M8 25a7 7 0 0 1 1-14 9 9 0 0 1 17 3 5.5 5.5 0 0 1-1 11z" fill="#90a4ae"/></svg>',
+windy:'<svg viewBox="0 0 32 32" fill="none" stroke="#5c9ded" stroke-width="2.8" stroke-linecap="round"><path d="M3 11h17a4 4 0 1 0-4-4M3 17h23a4 4 0 1 1-4 4M3 23h12"/></svg>',
+snow:'<svg viewBox="0 0 32 32" fill="none" stroke="#4fc3f7" stroke-width="2.6" stroke-linecap="round"><path d="M16 3v26M4.7 9.5l22.6 13M4.7 22.5l22.6-13M12 5l4 4 4-4M12 27l4-4 4 4"/></svg>',
+fog:'<svg viewBox="0 0 32 32" fill="none" stroke="#9e9e9e" stroke-width="2.8" stroke-linecap="round"><path d="M4 10h24M7 16h20M4 22h24M9 28h14"/></svg>'};
+const wxT=()=>opt.wx&&WX[opt.wx]?WX[opt.wx][1].split(' '):[];
+const wf=r=>{const w=wxT();return (w.includes(r.ft)?.5:0)+(w.includes(r.ct)?.5:0)}; // share of the moveset that is boosted
+const boost=r=>1+0.2*wf(r);
+const wsort=rows=>opt.wx&&opt.wx!=='none'?rows.map(r=>({...r,dps:Math.round(r.dps*boost(r)*10)/10,tdo:Math.round(r.tdo*boost(r)),ch:Math.floor((r.ch||0)*(wxT().includes(r.ct)?1.2:1)),score:r.score*boost(r),wb:wf(r)>0})).sort((a,b)=>b.score-a.score):rows;
+const isFav=k=>!!(opt.fav&&opt.fav[k]);
+const starSVG=on=>`<svg viewBox="0 0 24 24" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>`;
+const starBtn=k=>`<button class="star" data-fav="${esc(k)}" aria-pressed="${isFav(k)}" aria-label="Favourite">${starSVG(isFav(k))}</button>`;
+function wxSheet(){openSheet(`<span class="it"><small>Applies to raid counters and players needed</small><h2 id="shT">Today's weather</h2></span>`,
+ `<div class="wxg">${[['none','No boost'],...Object.entries(WX).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button data-wx="${k}" aria-pressed="${(opt.wx||'none')==k}">${WXI[k]}${esc(l)}</button>`).join('')}</div>
+ ${opt.wx&&WX[opt.wx]?`<p class="note">${esc(WX[opt.wx][0])} boosts ${chips(WX[opt.wx][1].split(' '))} moves by 20% and their Pokémon spawn more.</p>`:'<p class="note">Pick the weather shown in your game. Boosted move types deal 20% more damage, so counters re-rank.</p>'}`)}
+function setWxBtn(){$('wxb').innerHTML=WXI[opt.wx||'none'];$('wxb').setAttribute('aria-label','Weather: '+(WX[opt.wx]?WX[opt.wx][0]:'none'))}
+const filt=rows=>rows.filter(r=>{const s=D.species[r.id];return (opt.shadow||!s.s)&&(opt.mega||!s.m)&&(opt.legend||!s.l)});
+const filtW=rows=>wsort(filt(rows));
+const SHI='<svg class="shi" viewBox="0 0 24 24" role="img" aria-label="Shiny available"><title>Shiny available</title><path d="M12 1.5l2.3 7.2 7.2 2.3-7.2 2.3L12 20.5l-2.3-7.2L2.5 11l7.2-2.3z" fill="#f5b400"/><path d="M19.5 15.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" fill="#f5b400"/></svg>';
+const shI=id=>D.species[id]&&D.species[id].sh?SHI:'';
+const badge=s=>s.s?'<span class="bd s">Shadow</span>':s.m?'<span class="bd m">Mega</span>':'';
+const optsHTML=()=>'Include'+[['shadow','Shadows'],['mega','Megas'],['legend','Legendaries']].map(([k,l])=>`<button data-o="${k}" aria-pressed="${opt[k]}">${l}</button>`).join('');
+const catOf=e=>CAT[e.type]||'events';
+
+function renderSub(){
+ let h='';
+ if(tab==='news'){
+  const c=evSplit(new Date());
+  h=[['now','Live now',c.live.length],['week','Timetable',''],['soon','Coming up',c.soon.length],['news','News',D.news.length]].map(([k,l,n])=>`<button data-nt="${k}" aria-pressed="${opt.ntab==k}">${l}${n!==''?`<span class="n">${n}</span>`:''}</button>`).join('');
+ }else if(tab==='shop'&&D.shop&&D.shop.items){
+  const ks=[['all','All'],['box','Boxes'],['ticket','Tickets & passes'],['web','Web Store'],['code','Free codes']].filter(([k])=>k==='all'||D.shop.items.some(i=>i.kind===k));
+  if(!ks.some(([k])=>k===opt.shop))opt.shop='all';
+  h=ks.map(([k,l])=>`<button data-shop="${k}" aria-pressed="${opt.shop==k}">${l}</button>`).join('');
+ }else if(tab==='types'){
+  h=[['raid','Raids'],['max','Max Battles']].map(([k,l])=>`<button data-tm="${k}" aria-pressed="${(opt.tm||'raid')==k}">${l}</button>`).join('');
+ }else if(tab==='field'){
+  h=[['research','Field Research'],['eggs','Eggs'],['rocket','Team Rocket'],['nom','Nominate']].map(([k,l])=>`<button data-fv="${k}" aria-pressed="${opt.fv==k}">${l}</button>`).join('');
+ }else if(tab==='raids'){
+  const tiers=['All',...new Set(D.current.map(tierOf))];if(D.upcoming.length)tiers.push('Soon');
+  if(!tiers.includes(opt.tier))opt.tier='All';
+  h=tiers.map(t=>`<button data-tier="${esc(t)}" aria-pressed="${opt.tier==t}">${t==='Soon'?'Coming soon':esc(t)}</button>`).join('');
+ }
+ $('sub').innerHTML=h;$('sub').hidden=!h;
+}
+function evSplit(now){
+ const live=[],soon=[];
+ for(const e of D.events){const s=pd(e.start),en=pd(e.end);
+  if(s&&en&&s<=now&&now<=en){if(e.type!=='season')live.push(e)}else if(!s||s>now)soon.push(e)}
+ live.sort((a,b)=>pd(a.end)-pd(b.end));soon.sort((a,b)=>(pd(a.start)||9e15)-(pd(b.start)||9e15));
+ return {live,soon};
+}
+function evIcon(e){
+ if(e.sp&&e.sp.length>1)return `<span class="ico grp">${e.sp.slice(0,4).map(i=>sprite(i,22)).join('')}</span>`;
+ if(e.sp&&e.sp.length)return `<span class="ico">${sprite(e.sp[0],42)}</span>`;
+ return `<span class="ico" style="background:${CATC[catOf(e)]}"><b>${ICOT[catOf(e)]}</b></span>`}
+function evRow(e,i,now){const s=pd(e.start),en=pd(e.end);
+ const live=s&&en&&s<=now&&now<=en;
+ const sub=live?`<span class="live">Ends in ${rel(en-now)}</span> · ${esc(EVN[e.type]||'Event')}`:`${s?fmtT(s):'Date TBA'} · ${esc(EVN[e.type]||'Event')}`;
+ return `<button class="item" data-ev="${i}">${evIcon(e)}<span class="it"><strong>${esc(e.name)}</strong><small>${sub}</small></span><span class="chev">›</span></button>`}
+function catChips(list){
+ const cats=['all',...Object.keys(CATN).filter(k=>k!=='all'&&list.some(e=>catOf(e)===k))];
+ const cur=cats.includes(opt.cat)?opt.cat:'all';
+ return [cur,`<div class="opts sx">${cats.map(k=>`<button data-cat="${k}" aria-pressed="${cur==k}">${CATN[k]}</button>`).join('')}</div>`]}
+function renderNews(){
+ const now=new Date(),{live,soon}=evSplit(now),idx=e=>D.events.indexOf(e);
+ let h='';
+ if(opt.ntab==='week'){h=upNext(now)+favEvents(now)+weekHTML(now);}
+ else if(opt.ntab==='news'){
+  h=`<div class="list">${D.news.map((n,i)=>`<button class="item" data-nw="${i}"><span class="ico" style="background:var(--brand)"><b>NEWS</b></span><span class="it"><strong>${esc(n.title)}</strong><small>${esc(n.date||'')}</small></span><span class="chev">›</span></button>`).join('')||'<p class="empty">No headlines yet.</p>'}</div>`;
+ }else{
+  const base=opt.ntab==='now'?live:soon,[cat,ch]=catChips(base),l=cat==='all'?base:base.filter(e=>catOf(e)===cat);
+  if(opt.ntab==='now'){
+   h=ch+`<div class="list">${l.map(e=>evRow(e,idx(e),now)).join('')||'<p class="empty">Nothing live right now.</p>'}</div>`;
+  }else{
+   const cut=new Date(+now+14*864e5),near=l.filter(e=>pd(e.start)&&pd(e.start)<=cut),far=l.length-near.length;
+   const groups={};for(const e of (later?l:near)){const k=pd(e.start)?dayKey(pd(e.start)):'Date to be announced';(groups[k]=groups[k]||[]).push(e)}
+   h=ch+(Object.entries(groups).map(([k,es])=>`<div class="day">${esc(k)}</div><div class="list">${es.map(e=>evRow(e,idx(e),now)).join('')}</div>`).join('')||'<p class="empty">Nothing in the next two weeks.</p>');
+   if(!later&&far)h+=`<button class="morebtn" data-later="1">Show ${far} later events</button>`;
+  }
+ }
+ $('nbody').innerHTML=h;
+}
+function upNext(now){
+ const big=['raid-hour','pokemon-spotlight-hour','community-day','raid-day','max-mondays','max-battles','pokemon-go-tour'];
+ const nx=D.events.filter(e=>big.includes(e.type)&&pd(e.end)&&pd(e.end)>now).sort((a,b)=>pd(a.start)-pd(b.start))[0];if(!nx)return '';
+ const s=pd(nx.start),en=pd(nx.end),live=s<=now,ms=(live?en:s)-now,dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4);
+ const c=CATC[catOf(nx)];
+ return `<button class="up" data-ev="${D.events.indexOf(nx)}" style="--c1:${c};--c2:color-mix(in srgb,${c} 55%,#000)">${nx.sp&&nx.sp[0]?sprite(nx.sp[0],64):''}<span><small>${live?'Live now':'Up next'} · ${esc(EVN[nx.type]||'Event')}</small><strong>${esc(nx.name)}</strong><small>${fmt(s)}</small></span><span class="cd"><small>${live?'ends in':'starts in'}</small><b>${dd?dd+'d '+hh+'h':hh?hh+'h '+mm+'m':mm+'m'}</b></span></button>`}
+function favEvents(now){const f=D.events.filter(e=>isFav('e:'+e.name)&&(!pd(e.end)||pd(e.end)>now));
+ return f.length?`<div class="lbl"><span>Your favourites</span></div><div class="list" style="margin-bottom:12px">${f.map(e=>evRow(e,D.events.indexOf(e),now)).join('')}</div>`:''}
+const RECUR=[['max-mondays','Max Monday','Dynamax spotlight, more Max Particles'],['go-battle-league','Battle League','New cups rotate in'],['raid-hour','Raid Hour','Featured 5-star boss at most Gyms'],['pokemon-spotlight-hour','Spotlight Hour','Featured Pokémon spawns + a bonus'],['community-day','Community Day','Monthly, usually a Saturday or Sunday'],['raid-day','Raid Day','Special raid days'],['max-battles','Max Battle Day','Gigantamax and Max events']];
+const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function weekHTML(now){
+ const idx=e=>D.events.indexOf(e);
+ const rows=RECUR.map(([ty,l,why])=>{const nx=D.events.filter(e=>e.type===ty&&pd(e.start)&&pd(e.end)&&pd(e.end)>now).sort((a,b)=>pd(a.start)-pd(b.start))[0];return nx?{ty,l,why,e:nx,s:pd(nx.start),en:pd(nx.end)}:null}).filter(Boolean);
+ rows.sort((a,b)=>wday(a.s)-wday(b.s));
+ let h=`<div class="lbl"><span>Every week · Malaysia time</span><span>tap for this week's details</span></div><div class="list">${rows.map(x=>`<button class="item" data-ev="${idx(x.e)}"><span class="ico" style="background:${CATC[catOf(x.e)]}"><b>${DN[wday(x.s)].toUpperCase()}</b></span><span class="it"><strong>${esc(x.l)} · ${x.en-x.s>864e5?'from '+fmtT(x.s)+', runs '+Math.round((x.en-x.s)/864e5)+' days':fmtT(x.s)+'–'+fmtT(x.en)}</strong><small>${x.s<=now?'Now':'Next'}: ${esc(x.e.name)} · ${x.s<=now?'until '+fmt(x.en):dayKey(x.s)}</small></span><span class="chev">›</span></button>`).join('')}</div>`;
+ const days=[...Array(7)].map((_,i)=>i);
+ h+=`<div class="lbl" style="margin-top:16px"><span>Next 7 days</span></div>`;
+ for(const i of days){
+  const es=D.events.filter(e=>{const s=pd(e.start);return s&&dayIdx(s)===i&&e.type!=='season'}).sort((a,b)=>pd(a.start)-pd(b.start));
+  const ends=D.events.filter(e=>{const s=pd(e.start),en=pd(e.end);return en&&s&&dayIdx(en)===i&&dayIdx(s)<i&&!['go-battle-league','season'].includes(e.type)});
+  const label=i===0?'Today':i===1?'Tomorrow':new Date(Date.now()+i*864e5).toLocaleDateString(undefined,{timeZone:MYT,weekday:'long',day:'numeric',month:'short'});
+  h+=`<div class="day">${label}</div><div class="list">${es.map(e=>`<button class="item" data-ev="${idx(e)}">${evIcon(e)}<span class="it"><strong>${esc(e.name)}</strong><small><b style="color:var(--ink)">${fmtT(pd(e.start))}${pd(e.end)&&dayIdx(pd(e.end))===i?'–'+fmtT(pd(e.end)):''}</b> · ${esc(EVN[e.type]||'Event')}</small></span><span class="chev">›</span></button>`).join('')}${ends.map(e=>`<button class="item" data-ev="${idx(e)}">${evIcon(e)}<span class="it"><strong>${esc(e.name)}</strong><small><span class="live">Ends ${fmtT(pd(e.end))}</span></small></span><span class="chev">›</span></button>`).join('')||(es.length?'':'<p class="empty" style="padding:10px">Nothing new starts.</p>')}</div>`;
+ }
+ return h+`<p class="note">All times are Malaysia time (MYT, UTC+8).</p>`;
+}
+function evSheet(e){const s=pd(e.start),en=pd(e.end),now=new Date(),n=e.nw!=null?D.news[e.nw]:null;
+ const li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+ let b=`<dl class="kv"><dt>Starts</dt><dd>${fmt(s)}</dd><dt>Ends</dt><dd>${fmt(en)}</dd>${s&&en&&s<=now&&now<=en?`<dt>Status</dt><dd class="live">Live, ends in ${rel(en-now)}</dd>`:s&&s>now?`<dt>Starts in</dt><dd>${rel(s-now)}</dd>`:''}${e.bonus?`<dt>Bonus</dt><dd>${esc(e.bonus)}</dd>`:''}</dl>`;
+ const bosses=D.current.concat(D.upcoming).filter(x=>x.sp&&e.sp&&e.sp.includes(x.sp)&&x.counters.length);
+ if(e.sp&&e.sp.length)b+=`<h3>Featured Pokémon${bosses.length?' · tap a raid boss for counters':''}</h3><div class="grid3">${e.sp.map(i=>{const bo=bosses.find(x=>x.sp===i);return bo?`<button class="c" data-boss="${bossKey(bo)}">${sprite(i,56)}<b>${esc(D.species[i].n)}</b><small style="color:var(--brand);font-weight:700">Counters ›</small></button>`:`<div class="c">${sprite(i,56)}<b>${esc(D.species[i].n)}</b></div>`}).join('')}</div>`;
+ if(e.bonuses&&e.bonuses.length)b+=`<h3>Bonuses</h3>${li(e.bonuses)}`;
+ if(e.shinies&&e.shinies.length)b+=`<h3>Can be shiny</h3><p>${e.shinies.map(esc).join(', ')}</p>`;
+ if(e.notes&&e.notes.length)b+=`<p class="note">${e.notes.map(esc).join('<br>')}</p>`;
+ if(n)b+=`<h3>From the official announcement</h3>${li(n.points)}`;
+ openSheet(`${evIcon(e)}<span class="it"><small>${esc(EVN[e.type]||'Event')}</small><h2 id="shT">${esc(e.name)}</h2></span>${starBtn('e:'+e.name)}`,b,()=>evSheet(e),CATC[catOf(e)]);
+}
+function newsSheet(n){openSheet(`<span class="ico" style="background:var(--brand)"><b>NEWS</b></span><span class="it"><small>${esc(n.date||'')}</small><h2 id="shT">${esc(n.title)}</h2></span>`,`<ul>${(n.points||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`)}
+const tierOf=b=>b.shadow?'Shadow':b.tier.replace(' Raids','').replace('-Star','★');
+const bossKey=b=>D.current.includes(b)?'c'+D.current.indexOf(b):'u'+D.upcoming.indexOf(b);
+const bossBy=k=>(k[0]=='c'?D.current:D.upcoming)[+k.slice(1)];
+function tile(b,up){const s=pd(b.when&&b.when.start);
+ return `<button class="tile" style="--tc:${TC[b.types[0]]||'var(--brand)'}" data-boss="${bossKey(b)}">${isFav('b:'+b.name)?`<span class="fv">${starSVG(1)}</span>`:''}<span class="tier">${esc(tierOf(b))}</span>${(()=>{const nd=need(b);return nd?`<span class="tier" style="left:auto;right:8px;color:var(--brand)">${nd.short}</span>`:''})()}${b.sp?sprite(b.sp,64):''}<b>${esc(b.name)}${b.shiny||shI(b.sp)?SHI:''}</b><small class="tw">${dots(b.types)}</small><small class="tw"><em>Weak</em>${matchups(b.types).filter(x=>x[0]>1).flatMap(x=>x[1]).slice(0,4).map(t=>ticon(t,16)).join('')}</small>${b.cp?`<small class="hc">Hundo <span>${b.cp.normal.max}</span></small><small class="hc">Boosted <span>${b.cp.boosted.max}</span></small>`:''}${up&&s?`<small class="when">From ${s.toLocaleDateString(undefined,{timeZone:MYT,day:'numeric',month:'short'})}</small>`:''}</button>`}
+function renderRaids(){
+ let h='';
+ if(opt.tier==='Soon')h=`<div class="tiles">${D.upcoming.map(b=>tile(b,1)).join('')}</div>`;
+ else{
+  const cur=D.current.filter(b=>opt.tier==='All'||tierOf(b)===opt.tier);
+  const fav=D.current.concat(D.upcoming).filter(b=>isFav('b:'+b.name));
+  if(opt.tier==='All'&&fav.length)h+=`<div class="lbl"><span>Your favourites</span><span>${fav.length}</span></div><div class="strip">${fav.map(b=>tile(b,D.upcoming.includes(b))).join('')}</div>`;
+  if(opt.tier==='All'&&D.upcoming.length)h+=`<div class="lbl"><span>Coming soon</span><span>swipe ›</span></div><div class="strip">${D.upcoming.map(b=>tile(b,1)).join('')}</div>`;
+  h+=`<div class="lbl"><span>Raids right now</span><span>tap a boss for counters</span></div><div class="tiles">${cur.map(b=>tile(b)).join('')}</div>`;
+ }
+ $('rbody').innerHTML=h;
+}
+const HP={'1':600,'3':3600,'5':15000};
+function need(b){const rows=filtW(b.counters).slice(0,6);if(!rows.length)return null;
+ const dps=rows.reduce((a,r)=>a+r.dps,0)/rows.length;const mega=/Mega/.test(b.tier),five=/5-Star/.test(b.tier);
+ const leg=b.sp&&D.species[b.sp]&&D.species[b.sp].l;const hp=mega?(leg?22500:9000):HP[(b.tier.match(/(\d)-Star/)||[])[1]]||15000;
+ const t=(mega||five)?300:180;const n=hp/(dps*t*0.6);
+ return {n,txt:n<=1?'Solo-able':n<=1.6?'1–2 players':`${Math.ceil(n)}+ players`,short:n<=1?'Solo':`${Math.ceil(n)}+`}}
+function bossSheet(k){const b=bossBy(k);if(!b)return;
+ const mu=matchups(b.types);
+ const rows=filtW(b.counters);const wxBoss=wxT().some(t=>b.types.includes(t));
+ const nd=need(b);let kv=nd?`<dt>Players needed</dt><dd><span class="need">${nd.txt}</span> <span style="color:var(--mute)">· with the top 6 counters below, level 40. Add 1–2 more for weaker teams.</span></dd>`:'';
+ if(b.bcp)kv=`<dt>Boss CP</dt><dd><b style="font-size:17px">${b.bcp.toLocaleString()}</b> <span style="color:var(--mute)">· ${b.bhp.toLocaleString()} HP to take down</span></dd>`+kv;
+ if(b.cp)kv+=`<dt>Hundo CP</dt><dd><b style="font-size:17px">${b.cp.normal.max}</b> <span style="color:var(--mute)">· 100% IV, level 20</span></dd><dt>Boosted hundo</dt><dd><b style="font-size:17px">${b.cp.boosted.max}</b> <span style="color:var(--mute)">· in ${b.weather.length?esc(b.weather.join(' / ')):'boosting'} weather, level 25</span></dd><dt>CP range</dt><dd>${b.cp.normal.min}–${b.cp.normal.max} <span style="color:var(--mute)">(boosted ${b.cp.boosted.min}–${b.cp.boosted.max})</span></dd>`;
+ if(b.weather.length)kv+=`<dt>Weather</dt><dd style="text-transform:capitalize">${b.weather.map(esc).join(', ')}</dd>`;
+ if(b.when)kv+=`<dt>Dates</dt><dd>${fmt(pd(b.when.start))} to ${fmt(pd(b.when.end))}</dd>`;
+ kv+=`<dt>Shiny odds</dt><dd>${b.shiny?`<b>${esc(b.odds||'possible')}</b> <span style="color:var(--mute)">· community estimate per encounter</span>`:'Not available'}</dd>`;
+ const wk=`<h3>Type matchups · damage your moves deal to this boss</h3><div class="wk">${mu.map(([m,ts])=>`<div class="wr ${m>2?'x2':m>1?'x1':'r'}"><span class="m">×${m>2?'2.56':m>1?'1.6':m>0.5?'0.625':m>0.3?'0.39':'0.244'}<small>${MLBL(m)} · ${pct(m)}</small></span><span class="ts">${ts.map(t=>`<span>${ticon(t,24)}${t}</span>`).join('')}</span></div>`).join('')}</div>`;
+ const wxBan=opt.wx&&WX[opt.wx]?`<button class="wxb" data-wxs="1" style="width:100%;text-align:left">${WXI[opt.wx]}<span><b>${esc(WX[opt.wx][0])}</b> weather: counters re-ranked for boosted ${esc(WX[opt.wx][1].replace(/ /g,', '))} moves${wxBoss?'. This boss is weather boosted, so its catch CP uses the boosted numbers.':'.'}</span></button>`:`<button class="wxb" data-wxs="1" style="width:100%;text-align:left">${WXI.none}<span>No weather set. Tap to pick today's weather and re-rank counters.</span></button>`;
+ const body=wxBan+wk+`<dl class="kv">${kv}</dl><h3>Best counters</h3><div class="opts">${optsHTML()}</div>
+ <div class="grid3">${rows.slice(0,showN).map((r,i)=>{const s=D.species[r.id];return `<div class="c"><i>${i+1}</i>${badge(s)}${sprite(r.id,56)}<b>${esc(sname(r.id))}${shI(r.id)}</b><small>${ticon(r.ft,12)} ${mv(r.f,r.fe)}<br>${ticon(r.ct,12)} ${mv(r.c,r.ce)}</small><small><b style="display:inline">${r.dps}</b> DPS<br><b style="display:inline">${Math.round(r.tdo)}</b> total</small>${r.ch?`<small class="pp">Charged hit <b>${r.ch}</b><br>Party Power <b>${r.ch*2}</b></small>`:''}<small>${r.wb?' <span class="bd" style="background:#2f80ed;margin:0">Boosted</span>':''}</small></div>`}).join('')||'<p class="empty">Nothing matches these filters.</p>'}</div>
+ ${rows.length>6?`<button class="morebtn" data-shown="1">${showN==6?'Show top 12':'Show top 6'}</button>`:''}
+ <p class="note">Level 40, best IVs, ranked for damage and staying power against this boss. DPS = damage per second; total = damage dealt before it faints. Charged hit = damage of one charged move on this boss; Party Power doubles your next charged move when you raid in a party. * = legacy move. Close scores are effectively ties.</p>`;
+ openSheet(`${b.sp?sprite(b.sp,72):''}<span class="it"><small>${esc(b.tier)}${b.bcp?` · CP ${b.bcp.toLocaleString()}`:''}</small><h2 id="shT">${esc(b.name)}${b.shiny||shI(b.sp)?SHI:''}</h2>${chips(b.types)}</span>${starBtn('b:'+b.name)}`,body,()=>bossSheet(k),TC[b.types[0]]);
+}
+const RK={catch:'Catching',throw:'Throwing',battle:'Battling',explore:'Exploring',training:'Training',buddy:'Buddy & friends',rocket:'Team Rocket',other:'Event tasks'};
+const shiny='<span class="bd" style="background:#e0a100">Shiny</span>';
+function renderField(){
+ let h='';
+ if(opt.fv==='research'){
+  const g={};for(const x of D.research||[])(g[x.k]=g[x.k]||[]).push(x);
+  h=Object.entries(g).map(([k,xs])=>`<div class="day">${esc(RK[k]||k)}</div><div class="list">${xs.map(x=>`<button class="item" data-rs="${D.research.indexOf(x)}"><span class="it"><strong>${esc(x.t)}</strong><small class="rw">${x.r.slice(0,6).map(m=>m.sp?sprite(m.sp,30):'').join('')}${x.r.some(m=>m.sh)?shiny:''}</small></span><span class="chev">›</span></button>`).join('')}</div>`).join('')||'<p class="empty">No research data.</p>';
+  h+='<p class="note">Hundo CP for research rewards is at level 15. The Shiny tag means at least one reward can be shiny.</p>';
+ }else if(opt.fv==='eggs'){
+  const ks=[...new Set(D.eggs.map(e=>e.egg))];if(!ks.includes(opt.egg))opt.egg=ks[0];
+  h=`<div class="opts sx">${ks.map(k=>`<button data-egg="${esc(k)}" aria-pressed="${opt.egg==k}">${esc(k)}</button>`).join('')}</div>`;
+  const es=D.eggs.filter(e=>e.egg===opt.egg).sort((a,b)=>(b.rar||0)-(a.rar||0));
+  h+=`<div class="tiles">${es.map(e=>`<div class="tile">${e.sp?sprite(e.sp,56):''}<b>${esc(e.n)}</b><small title="rarity">${'●'.repeat(Math.max(1,Math.min(5,e.rar||1)))}</small>${e.cp?`<small class="hc">Hundo <span>${e.cp}</span></small>`:''}<small>${e.sh?shiny:''}${e.adv?'<span class="bd" style="background:#30a46c">Adv. Sync</span>':''}${e.reg?'<span class="bd" style="background:#6e56cf">Regional</span>':''}${e.gift?'<span class="bd" style="background:#e5484d">Route gift</span>':''}</small></div>`).join('')}</div>
+  <p class="note">More dots = more common. Hundo CP is at level 20, the hatch level. Adventure Sync eggs come from the weekly walking rewards.</p>`;
+ }else if(opt.fv==='nom'){h=nomList()
+ }else{
+  const L=D.rocket||[],lead=L.filter(g=>!/Grunt/.test(g.name)),gr=L.filter(g=>/Grunt/.test(g.name));
+  const row=g=>`<button class="item" data-rk="${L.indexOf(g)}">${g.type&&TI[g.type]!=null?`<span class="ico">${ticon(g.type,36)}</span>`:`<span class="ico">${g.slots[0][0]&&g.slots[0][0].sp?sprite(g.slots[0][0].sp,40):''}</span>`}<span class="it"><strong>${esc(g.name)}</strong><small class="rw">${g.slots.flat().slice(0,7).map(m=>m.sp?sprite(m.sp,26):'').join('')}</small></span><span class="chev">›</span></button>`;
+  h=`<div class="day">Leaders</div><div class="list">${lead.map(row).join('')}</div><div class="day">Grunts</div><div class="list">${gr.map(row).join('')}</div>`;
+ }
+ $('fbody').innerHTML=h;
+}
+
+/* ---- Nomination planner ---- */
+const NK={
+ art:['Mural or public art','artwork',n=>`A public artwork${n.what?` showing ${n.what}`:''}${n.where?`, ${n.where}`:''}. It adds colour to the area and people often stop to look at it and take photos.`,'Public art like this encourages people to explore the neighbourhood and take a closer look.'],
+ mon:['Statue or monument','monument',n=>`A monument${n.what?` that marks ${n.what}`:''}${n.where?`, ${n.where}`:''}. It is a local landmark that tells part of the area's story.`,'Monuments are great places to explore and learn about local history.'],
+ wor:['Place of worship','place of worship',n=>`A place of worship${n.what?` (${n.what})`:''}${n.where?`, ${n.where}`:''}. It is a gathering place for the local community.`,'Places of worship are community gathering points where people meet and socialise.'],
+ park:['Park or playground','park',n=>`The entrance sign of a public park${n.what?` with ${n.what}`:''}${n.where?`, ${n.where}`:''}. Families and residents come here to walk, play and relax.`,'Parks encourage exercise and bring the community together outdoors.'],
+ trail:['Trail marker or jogging track','trail marker',n=>`A marker for a walking or jogging trail${n.what?` (${n.what})`:''}${n.where?`, ${n.where}`:''}. It helps people find the trail and keep active.`,'Trails get people outside and exercising.'],
+ sport:['Sports court or field','sports facility',n=>`A public sports facility${n.what?` for ${n.what}`:''}${n.where?`, ${n.where}`:''}. Residents meet here to play and stay fit.`,'Public sports facilities encourage exercise and socialising.'],
+ hall:['Community hall or library','community building',n=>`A community building${n.what?` used for ${n.what}`:''}${n.where?`, ${n.where}`:''}. Local events and activities are held here.`,'Community buildings are places where people meet and socialise.'],
+ hist:['Historic building or plaque','historic site',n=>`A historic site${n.what?` about ${n.what}`:''}${n.where?`, ${n.where}`:''}. It is part of the area's heritage and worth a visit.`,'Historic places reward exploring and teach visitors something new.'],
+ other:['Something else','place',n=>`${n.what?n.what[0].toUpperCase()+n.what.slice(1):'A unique local place'}${n.where?`, ${n.where}`:''}.`,'This place is a good spot for exploring, exercising or socialising.']};
+const NST={draft:'Draft',sent:'Submitted',ok:'Accepted',no:'Rejected'};
+const NSC={draft:'var(--mute)',sent:'#e08a00',ok:'#30a46c',no:'var(--acc)'};
+const NLIM={title:50,desc:250,info:500};
+const NCK=['Safe to reach on foot, without trespassing or crossing busy roads','On public land or open to the public, not a private home','Not a school (up to secondary) or a childcare centre','Not a police, fire or hospital building','Permanent and easy to see, not temporary or seasonal','Not already a PokéStop or Gym, and not right next to one'];
+let noms=(()=>{try{return JSON.parse(localStorage.getItem('pogo-noms')||'[]')}catch(e){return[]}})();
+const saveNoms=()=>{try{localStorage.setItem('pogo-noms',JSON.stringify(noms))}catch(e){}};
+function nomList(){
+ const steps=`<ol class="steps"><li>Draft your spot here: the details, wording and checklist.</li><li>Stand at the spot and open Pokémon GO: <b>Menu → Settings → Uploads → New PokéStop</b> (level 35 and up).</li><li>Take the main photo and the surroundings photo.</li><li>Open your draft here and tap <b>Copy</b> on each box, then paste it into the form.</li><li>Mark it as Submitted, and update it when you hear back.</li></ol>`;
+ const rows=noms.map((n,i)=>`<button class="item" data-nom="${i}"><span class="ico" style="background:var(--soft);font-size:20px">📍</span><span class="it"><strong>${esc(n.title||n.name||'Untitled spot')}</strong><small>${esc((NK[n.kind]||NK.other)[0])}${n.where?' · '+esc(n.where):''}</small><small style="color:${NSC[n.st||'draft']};font-weight:700">${NST[n.st||'draft']}${n.ck&&n.ck.length<NCK.length&&(n.st||'draft')==='draft'?` · ${n.ck.length}/${NCK.length} checks`:''}</small></span><span class="chev">›</span></button>`).join('');
+ return steps+`<button class="pbtn" data-nnew="1">+ New spot</button>`+(rows?`<div class="day">Your spots</div><div class="list">${rows}</div>`:'<p class="empty">No spots yet. Add one while you are out and about, then submit it from the game.</p>')+`<p class="note">Drafts are saved on this device only. Photos must be taken in the game when you submit. The suggested lengths keep your text short and clear.</p>`;
+}
+function nomSheet(i){
+ const n=noms[i];n.ck=n.ck||[];
+ const kinds=Object.entries(NK).map(([k,v])=>`<button data-nk="${k}" aria-pressed="${n.kind===k}">${v[0]}</button>`).join('');
+ const fld=(k,l,rows,ph)=>{const lim=NLIM[k];const v=n[k]||'';return `<label class="nf"><span>${l}<em data-cnt="${k}" class="${lim&&v.length>lim?'over':''}">${lim?`${v.length}/${lim}`:''}</em></span>${rows?`<textarea data-nf="${k}" rows="${rows}" placeholder="${ph||''}">${esc(v)}</textarea>`:`<input data-nf="${k}" value="${esc(v)}" placeholder="${ph||''}">`}</label>${lim?`<div style="text-align:right;margin:-6px 0 12px"><button class="cpb" data-cpf="${k}">Copy</button></div>`:''}`};
+ const body=`<div class="lbl">What is it?</div><div class="opts">${kinds}</div>
+ ${fld('name','Name on the sign or plaque',0,'e.g. Taman Tasik Titiwangsa')}
+ ${fld('what','What makes it special (optional)',0,'e.g. a hornbill and rainforest scene')}
+ ${fld('where','Where exactly',0,'e.g. beside the main gate, facing the lake')}
+ <button class="pbtn" data-ngen="${i}">✨ Write it for me</button>
+ <div class="day">Paste these into the game</div>
+ ${fld('title','Title',0)}${fld('desc','Description',5)}${fld('info','Supporting information (for reviewers)',7)}
+ <div class="day">Before you submit</div><div class="list">${NCK.map((c,j)=>`<label class="ck"><input type="checkbox" data-nck="${j}" ${n.ck.includes(j)?'checked':''}><span>${c}</span></label>`).join('')}</div>
+ <div class="day">Photo tips</div><ul class="steps" style="padding-left:30px"><li>Main photo: the object fills the frame, in daylight, with no people or cars in front.</li><li>Surroundings photo: step back so reviewers can match it on the map.</li><li>Put the map pin exactly on the object, not in the middle of the road.</li></ul>
+ <div class="day">Status</div><div class="opts">${Object.entries(NST).map(([k,v])=>`<button data-nst="${k}" aria-pressed="${(n.st||'draft')===k}">${v}</button>`).join('')}</div>
+ ${fld('note','Your notes',2,'e.g. submitted 14 Dec, waiting for review')}
+ <button class="morebtn" data-ndel="${i}" style="color:var(--acc)">Delete this spot</button>`;
+ nomCur=i;
+ openSheet(`<span class="ico" style="background:var(--soft);font-size:22px">📍</span><span class="it"><small>Nomination planner</small><h2 id="shT">${esc(n.title||n.name||'New spot')}</h2></span>`,body,()=>nomSheet(i));
+}
+let nomCur=null;
+function nomGen(n){const K=NK[n.kind]||NK.other;const nm=(n.name||'').trim();
+ n.title=nm||(n.what?n.what.replace(/^./,c=>c.toUpperCase()):K[0]);
+ n.desc=K[2]({what:(n.what||'').trim(),where:(n.where||'').trim()});
+ n.info=`${K[3]} It is on public land with safe access on foot${n.where?` (${n.where.trim()})`:''}. The first photo shows the ${K[1]} itself and the second shows its surroundings, so it is easy to find on the map.`}
+document.addEventListener('input',e=>{const t=e.target;if(nomCur==null||!noms[nomCur])return;const n=noms[nomCur];
+ if(t.dataset.nf){const k=t.dataset.nf;n[k]=t.value;const c=document.querySelector(`[data-cnt="${k}"]`);if(c&&NLIM[k]){c.textContent=`${t.value.length}/${NLIM[k]}`;c.className=t.value.length>NLIM[k]?'over':''}
+  if(k==='title'||k==='name')$('shT').textContent=n.title||n.name||'New spot';saveNoms();renderField()}
+ else if(t.dataset.nck!=null){const j=+t.dataset.nck;n.ck=n.ck.filter(x=>x!==j);if(t.checked)n.ck.push(j);saveNoms();renderField()}});
+function nomClick(b,d){
+ if(d.nnew){noms.unshift({kind:'art',st:'draft',ck:[],made:Date.now()});saveNoms();renderField();nomSheet(0);return true}
+ if(d.nom!=null){nomSheet(+d.nom);return true}
+ if(nomCur==null||!noms[nomCur])return false;const n=noms[nomCur];
+ if(d.nk){n.kind=d.nk;saveNoms();keep(()=>nomSheet(nomCur));return true}
+ if(d.ngen){nomGen(n);saveNoms();renderField();keep(()=>nomSheet(nomCur));return true}
+ if(d.nst){n.st=d.nst;saveNoms();renderField();keep(()=>nomSheet(nomCur));return true}
+ if(d.ndel){if(b.dataset.sure){noms.splice(nomCur,1);nomCur=null;saveNoms();closeSheet();renderField()}else{b.dataset.sure=1;b.textContent='Tap again to delete'}return true}
+ if(d.cpf){const ta=document.querySelector(`[data-nf="${d.cpf}"]`);const v=ta?ta.value:'';const ok=()=>{b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy',1500)};
+  const fb=()=>{if(ta){ta.focus();ta.select();try{document.execCommand('copy');ok()}catch(e){b.textContent='Selected, copy it'}}};
+  if(navigator.clipboard)navigator.clipboard.writeText(v).then(ok,fb);else fb();return true}
+ return false}
+function keep(f){const y=$('shB').scrollTop;f();$('shB').scrollTop=y}
+function cline(c){const s=D.species[c.id];return `<div class="row" style="padding:6px 0">${sprite(c.id,40)}<span class="it"><strong style="font-size:14px">${esc(sname(c.id))}${shI(c.id)}${badge(s)}</strong><small>${ticon(c.ft,12)} ${mv(c.f,c.fe)} · ${ticon(c.ct,12)} ${mv(c.c,c.ce)}</small></span>${s.l?'':'<span class="bd" style="background:#30a46c">Budget</span>'}</div>`}
+function rocketSheet(g){
+ const b=g.slots.map((sl,i)=>`<h3>Pokémon ${i+1}${sl.length>1?' · one of these':''}</h3>${sl.map(m=>{const cs=(D.rcounters[m.t.join(',')]||[]);const wk=matchups(m.t).filter(x=>x[0]>1);
+  return `<div class="kv" style="display:block"><div style="display:flex;gap:10px;align-items:center">${m.sp?sprite(m.sp,56):''}<span class="it"><strong>${esc(m.n)}</strong><small>${chips(m.t)}${m.enc?'<span class="bd" style="background:#30a46c">Catchable reward</span>':''}${m.enc&&m.sh?shiny:''}</small><small>Weak to ${wk.map(([x,t])=>t.map(tt=>ticon(tt,18)).join('')+` <b>×${x>2?'2.56':'1.6'}</b>`).join(' ')}</small></span></div>${cs.map(cline).join('')}</div>`}).join('')}`).join('');
+ openSheet(`${g.type&&TI[g.type]!=null?`<span class="ico">${ticon(g.type,36)}</span>`:''}<span class="it"><small>${esc(g.title)}</small><h2 id="shT">${esc(g.name)}</h2></span>`,b+'<p class="note">Counters are level 40, no Megas (they can\'t be used against Team Rocket). Budget = a non-legendary pick.</p>');
+}
+function researchSheet(x){
+ openSheet(`<span class="it"><small>Field Research</small><h2 id="shT">${esc(x.t)}</h2></span>`,`<h3>Possible rewards</h3><div class="grid3">${x.r.map(m=>`<div class="c">${m.sp?sprite(m.sp,56):''}<b>${esc(m.n)}</b>${m.cp?`<small>Hundo CP <b style="display:inline">${m.cp}</b></small>`:''}${m.sh?`<small>${shiny}</small>`:''}</div>`).join('')}</div>`);
+}
+const SK={box:['BOX','#e08a00'],ticket:['PASS','#6e56cf'],web:['WEB','#30a46c'],code:['FREE','#e5484d']};
+function rmOf(p){const fx=D.shop&&D.shop.fx;if(!fx||!p)return p;const r2=x=>'RM'+x.toFixed(2);
+ let o=p.replace(/US\$(\d+(?:\.\d+)?)/g,(_,v)=>'≈ '+r2(+v*fx.usd_myr));
+ o=o.replace(/(\d[\d,]*) PokéCoins/g,(m,v)=>`${m} (≈ ${r2(+v.replace(/,/g,'')/100*fx.coin100_myr)})`);return o}
+function fxNote(){const fx=D.shop&&D.shop.fx;if(!fx)return '';return `<p class="note">RM prices are estimates. Real-money items are converted from the US price at RM${fx.usd_myr.toFixed(3)} per US$1 (${esc(fx.fx_date)}). The Malaysian store is often cheaper than that because of regional pricing: 100 PokéCoins cost RM${fx.coin100_myr.toFixed(2)} here, against US$0.99 (≈ RM${(0.99*fx.usd_myr).toFixed(2)}) in the US. Coin items use that RM${fx.coin100_myr.toFixed(2)} per 100 coins rate; bigger coin packs work out cheaper per coin. The price shown in your game is the real one.</p>`}
+function renderShop(){
+ const it=(D.shop&&D.shop.items||[]).filter(i=>opt.shop==='all'||i.kind===opt.shop);
+ $('sbody').innerHTML=`<div class="list">${it.map(i=>`<div class="item"><span class="ico" style="background:${SK[i.kind]?SK[i.kind][1]:'var(--brand)'}"><b>${SK[i.kind]?SK[i.kind][0]:'DEAL'}</b></span><span class="it"><strong style="${i.kind==='code'?'font-family:ui-monospace,monospace;font-size:13px;word-break:break-all':''}">${esc(i.name)}</strong><small>${esc(i.what)}</small><small><b style="color:var(--ink)">${esc(rmOf(i.price))}</b>${/US\$/.test(i.price)?` <span>(${esc(i.price)})</span>`:''} · ${esc(i.until)}</small></span>${i.kind==='code'?`<button class="opts" data-copy="${esc(i.name)}" style="margin:0"><span style="border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:600;font-size:13px">Copy</span></button>`:''}</div>`).join('')||'<p class="empty">No deals listed.</p>'}</div>
+ <p class="note">Shop boxes can differ between players and change without notice, so check the in-game shop before buying. Redeem codes in the game under Shop, then scroll to the bottom. Last checked ${esc(D.shop&&D.shop.checked||'')}.</p>${fxNote()}`;
+}
+function dsp(x,z){if(D.species[x.id])return sprite(x.id,z);if(x.i<0)return '';const c=40,cols=40,k=z/c;
+ return `<span class="dx" role="img" aria-label="${esc(x.n)}" style="width:${z}px;height:${z}px;background-size:${cols*z}px auto;background-position:-${(x.i%cols)*z}px -${Math.floor(x.i/cols)*z}px"></span>`}
+const CPM={15:0.51739395,20:0.5974,25:0.667934,40:0.7903,50:0.84029999};
+const cpOf=(st,l)=>Math.max(10,Math.floor((st[0]+15)*Math.sqrt(st[1]+15)*Math.sqrt(st[2]+15)*CPM[l]**2/10));
+function openSearch(){openSheet(`<span class="it"><h2 id="shT">Search Pokémon</h2></span>`,`<input class="sin" id="sq" type="search" placeholder="Type a name, e.g. Garchomp" autocomplete="off"><div class="list" id="sres"></div>`);
+ const q=$('sq');q.focus();q.addEventListener('input',runSearch);runSearch()}
+function runSearch(){const v=$('sq').value.trim().toLowerCase();
+ const res=v.length<2?[]:D.search.filter(x=>x.n.toLowerCase().includes(v)).sort((a,b)=>a.n.toLowerCase().indexOf(v)-b.n.toLowerCase().indexOf(v)||a.n.length-b.n.length).slice(0,25);
+ $('sres').innerHTML=res.map(x=>`<button class="item" data-sx="${D.search.indexOf(x)}"><span class="ico">${dsp(x,40)}</span><span class="it"><strong>${esc(x.n)}${x.sh?SHI:''}</strong><small class="rw">${dots(x.t)}${x.x?`<span class="bd" style="background:${x.x=='G'?'#c2298a':'#e5484d'}">${x.x=='G'?'G-Max':'Dynamax'}</span>`:''}</small></span><span class="chev">›</span></button>`).join('')||`<p class="empty">${v.length<2?'Type at least 2 letters.':'No match.'}</p>`}
+function whereNow(x){const out=[];const has=id=>id&&D.species[id]&&D.species[id].d===x.d;
+ for(const b of D.current)if(has(b.sp))out.push(`${b.name}: ${b.tier} now`);
+ for(const b of D.upcoming)if(has(b.sp))out.push(`${b.name}: ${b.tier} from ${fmt(pd(b.when&&b.when.start))}`);
+ for(const e of D.eggs)if(has(e.sp))out.push(`${e.n}: ${e.egg} eggs`);
+ for(const r of D.research)for(const m of r.r)if(has(m.sp))out.push(`${m.n}: research reward for "${r.t}"`);
+ for(const g of D.rocket)for(const sl of g.slots)for(const m of sl)if(has(m.sp))out.push(`${m.n}: ${g.name}${m.enc?' (catchable)':''}`);
+ for(const e of D.events){const en=pd(e.end);if(en&&en>new Date()&&(e.sp||[]).some(has))out.push(`${e.name}`)}
+ return [...new Set(out)]}
+function speciesSheet(x){const mu=matchups(x.t),w=whereNow(x),bm=x.bm;
+ const b=`<div class="wk">${mu.filter(m=>m[0]>1).map(([m,ts])=>`<div class="wr ${m>2?'x2':'x1'}"><span class="m">×${m>2?'2.56':'1.6'}<small>${MLBL(m)}</small></span><span class="ts">${ts.map(t=>`<span>${ticon(t,24)}${t}</span>`).join('')}</span></div>`).join('')}</div>
+ <dl class="kv"><dt>Hundo CP</dt><dd>Lv15 research <b>${cpOf(x.st,15)}</b> · Lv20 raid/egg <b>${cpOf(x.st,20)}</b> · Lv25 boosted <b>${cpOf(x.st,25)}</b></dd><dt>Max CP</dt><dd>Lv40 <b>${cpOf(x.st,40)}</b> · Lv50 <b>${cpOf(x.st,50)}</b></dd><dt>Base stats</dt><dd>Atk ${x.st[0]} · Def ${x.st[1]} · HP ${x.st[2]}</dd><dt>Shiny</dt><dd>${x.sh?SHI+' Released in Pokémon GO':'Not released in Pokémon GO yet'}</dd>
+ ${bm?`<dt>Best raid moves</dt><dd>${ticon(bm[3],14)} ${mv(bm[1],bm[5])} · ${ticon(bm[4],14)} ${mv(bm[2],bm[6])} <span style="color:var(--mute)">(${bm[0]} DPS)</span></dd>`:''}
+ <dt>Dynamax</dt><dd>${x.x=='G'?'Gigantamax and Dynamax':x.x=='D'?'Can Dynamax':'No'}</dd></dl>
+ <h3>Where to get it now</h3>${w.length?`<ul>${w.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'<p class="meta" style="color:var(--mute)">Not in current raids, eggs, research, Rocket lineups or events.</p>'}`;
+ openSheet(`<span class="ico" style="width:64px;height:64px">${dsp(x,56)}</span><span class="it"><small>#${x.d}</small><h2 id="shT">${esc(x.n)}${x.sh?SHI:''}</h2>${chips(x.t)}</span>`,b);
+}
+function renderMax(t){
+ const rows=(D.maxmeta&&D.maxmeta[t])||[];
+ $('tlist').innerHTML=rows.map((r,i)=>`<div class="row"><span class="n">${i+1}</span>${sprite(r.id,48)}<span class="it"><strong>${esc(sname(r.id))}${shI(r.id)}${r.g?'<span class="bd" style="background:#c2298a">G-Max</span>':''}</strong><small>${ticon(t,12)} ${mv(r.f,r.fe)} → Max ${esc(t)} move</small><div class="track"><div style="width:${r.sc}%;background:${TC[t]}"></div></div></span><span class="dps">${Math.round(r.sc)}<small>score</small></span></div>`).join('')||'<p class="empty">No Dynamax Pokémon has a fast move of this type.</p>';
+ $('tlist').innerHTML+=`<div class="day" style="padding:0 12px">Best tanks for Max Guard (any type)</div>${(D.tanks||[]).map((r,i)=>`<div class="row"><span class="n">${i+1}</span>${sprite(r.id,40)}<span class="it"><strong>${esc(sname(r.id))}${shI(r.id)}${r.g?'<span class="bd" style="background:#c2298a">G-Max</span>':''}</strong></span></div>`).join('')}`;
+}
+function renderTypes(){
+ $('tsel').innerHTML=TYPES.map(t=>`<button data-type="${t}" aria-pressed="${opt.type==t}" style="background:${TC[t]}">${ticon(t,22)}${t}</button>`).join('');
+ const t=opt.type,se=SEm[t]?SEm[t].split(' '):[];
+ $('tmatch').innerHTML=se.length?`Super effective against ${chips(se)} <b>×1.6</b>`:'Normal moves are not super effective against any type.';
+ const hit=D.current.concat(D.upcoming).filter(b=>b.sp&&eff(t,b.types)>1).sort((x,y)=>eff(t,y.types)-eff(t,x.types));
+ $('tmatch').innerHTML+=hit.length?`<div class="lbl" style="margin:10px 0 6px"><span>Raid bosses it's strong against now</span><span>tap for counters</span></div><div class="strip">${hit.map(b=>`<button class="tile" style="width:92px;flex:none" data-boss="${bossKey(b)}">${sprite(b.sp,48)}<b style="font-size:12px">${esc(b.name)}</b><small style="color:${eff(t,b.types)>2?'var(--acc)':'#e08a00'};font-weight:800">×${eff(t,b.types)>2?'2.56':'1.6'}</small></button>`).join('')}</div>`:'';
+ $('topts').innerHTML=opt.tm==='max'?'':optsHTML();
+ $('tnote').textContent=opt.tm==='max'?'Max Battles: your Max Attack takes the type of your fast move. Score is attack power with STAB; G-Max Pokémon hit harder with their own type. Only Pokémon that can Dynamax are listed. Estimates.':'Top 10 using both moves of the chosen type against a neutral target, level 40 with best IVs. The bar is the overall score. DPS is damage per second; total is the damage it deals before fainting. Score leans on DPS but rewards bulk, so a tougher Pokémon can outrank a slightly faster one. * marks a legacy move needing an Elite TM.';
+ if(opt.tm==='max'){renderMax(t);return}
+ const rows=filt(D.meta[t]||[]).slice(0,10),mx=rows[0]?rows[0].score:100;
+ $('tlist').innerHTML=rows.map((r,i)=>{const s=D.species[r.id];return `<div class="row"><span class="n">${i+1}</span>${sprite(r.id,48)}<span class="it"><strong>${esc(sname(r.id))}${shI(r.id)}${badge(s)}</strong><small>${mv(r.f,r.fe)} · ${mv(r.c,r.ce)}</small><div class="track"><div style="width:${(100*r.score/mx).toFixed(1)}%;background:${TC[t]}"></div></div></span><span class="dps">${r.dps}<small>DPS</small></span><span class="dps" style="color:var(--mute)">${Math.round(r.tdo)}<small>total</small></span></div>`}).join('')||'<p class="empty">Nothing matches these filters.</p>';
+}
+function openSheet(head,body,re,tc){sheetFn=re||null;$('shH').style.setProperty('--tc',tc||'var(--brand)');
+ const was=$('sheet').classList.contains('on');
+ $('shH').innerHTML=head+'<button class="x" id="shX" aria-label="Close">×</button>';$('shB').innerHTML=body;
+ if(!was){lastFocus=document.activeElement;$('shB').scrollTop=0}
+ $('sheet').classList.add('on');$('scrim').classList.add('on');document.body.style.overflow='hidden';
+ if(!was)$('shX').focus({preventScroll:true});
+}
+function closeSheet(){nomCur=null;$('sheet').classList.remove('on');$('scrim').classList.remove('on');document.body.style.overflow='';sheetFn=null;showN=6;if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});lastFocus=null}
+const TT={news:'Events',raids:'Raids',types:'Type meta',shop:'Shop & codes',field:'Field guide'};
+function route(){
+ tab=['news','raids','types','shop','field'].includes(location.hash.slice(1))?location.hash.slice(1):'news';
+ for(const v of ['news','raids','types','shop','field'])$('v-'+v).hidden=v!==tab;
+ document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.t===tab));
+ $('ttl').textContent=TT[tab];
+ if($('sheet').classList.contains('on'))closeSheet();
+ if(D){renderSub();scrollTo(0,0)}
+}
+document.addEventListener('click',e=>{
+ if(e.target.id==='scrim'){closeSheet();return}
+ const b=e.target.closest('button');if(!b||!D)return;
+ const d=b.dataset;
+ if(nomClick(b,d))return;
+ if(b.id==='shX')closeSheet();
+ else if(d.o){opt[d.o]=!opt[d.o];save();renderTypes();renderRaids();if(sheetFn)sheetFn()}
+ else if(d.nt){opt.ntab=d.nt;later=false;save();renderSub();renderNews();scrollTo(0,0)}
+ else if(d.cat){opt.cat=d.cat;save();renderNews()}
+ else if(d.later){later=true;renderNews()}
+ else if(d.tier){opt.tier=d.tier;save();renderSub();renderRaids();scrollTo(0,0)}
+ else if(d.fav){const k=d.fav;opt.fav=opt.fav||{};if(opt.fav[k])delete opt.fav[k];else opt.fav[k]=1;save();b.setAttribute('aria-pressed',isFav(k));b.innerHTML=starSVG(isFav(k));renderRaids();renderNews()}
+ else if(d.wx){opt.wx=d.wx;save();setWxBtn();renderRaids();if(wxBack){const f=wxBack;wxBack=null;f()}else wxSheet()}
+ else if(d.wxs){wxBack=sheetFn;wxSheet()}
+ else if(b.id==='wxb'){wxSheet()}
+ else if(d.tm){opt.tm=d.tm;save();renderSub();renderTypes()}
+ else if(d.sx){speciesSheet(D.search[+d.sx])}
+ else if(b.id==='srch'){openSearch()}
+ else if(d.fv){opt.fv=d.fv;save();renderSub();renderField();scrollTo(0,0)}
+ else if(d.egg){opt.egg=d.egg;save();renderField()}
+ else if(d.rk){rocketSheet(D.rocket[+d.rk])}
+ else if(d.rs){researchSheet(D.research[+d.rs])}
+ else if(d.shop){opt.shop=d.shop;save();renderSub();renderShop()}
+ else if(d.copy){const t=d.copy;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>{b.querySelector('span').textContent='Copied'},()=>{b.querySelector('span').textContent='Hold to copy'})}
+ else if(d.type){opt.type=d.type;save();renderTypes()}
+ else if(d.ev){evSheet(D.events[+d.ev])}
+ else if(d.nw){newsSheet(D.news[+d.nw])}
+ else if(d.boss){showN=6;bossSheet(d.boss);$('shB').scrollTop=0}
+ else if(d.shown){showN=showN==6?12:6;if(sheetFn)sheetFn()}
+});
+{let y0=null,dy=0;const sh=$('sheet');
+ sh.addEventListener('touchstart',e=>{if(e.target.closest('input,textarea'))return;if(e.target.closest('#shH,#grab')||$('shB').scrollTop<=0&&e.target.closest('#shB')){y0=e.touches[0].clientY;dy=0}},{passive:true});
+ sh.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0){sh.style.transition='none';sh.style.transform=`translateY(${dy}px)`}},{passive:true});
+ sh.addEventListener('touchend',()=>{if(y0==null)return;sh.style.transition='';sh.style.transform='';if(dy>90)closeSheet();y0=null})}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
+addEventListener('hashchange',route);route();
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;
+ $('upd').textContent='Updated '+new Date(d.updated).toLocaleString(undefined,{timeZone:MYT,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+' MYT';
+ renderSub();renderNews();renderRaids();renderTypes();renderShop();renderField();setWxBtn();
+}).catch(e=>{$('upd').textContent='Could not load data';console.error(e)});
+setInterval(()=>{if(D&&tab==='news'&&!$('sheet').classList.contains('on'))renderNews()},60000);
+}
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude/.test(location.host)){try{navigator.serviceWorker.register("sw.js")}catch(e){}}</script>
+</body>
+</html>

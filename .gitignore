@@ -1,0 +1,4 @@
+site/data.json
+site/*.webp
+__pycache__/
+.ntfy_topic_local
