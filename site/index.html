@@ -154,6 +154,23 @@ nav.tabs a[aria-current]{color:var(--brand)}
 .c i{position:absolute;top:4px;left:6px;font-style:normal;font-size:11px;font-weight:800;color:var(--mute)}
 .c .bd{position:absolute;top:4px;right:4px;margin:0}
 .note{font-size:12px;color:var(--mute);margin-top:12px}
+header,.pbtn{transition:background .2s}
+.day,.lbl>span:first-child{color:var(--ink)}
+.day,.lbl{position:relative;padding-left:10px}
+.day::before,.lbl::before{content:"";position:absolute;left:0;top:.2em;bottom:.2em;width:4px;border-radius:4px;background:var(--brand)}
+.day{margin-left:4px}
+.tile .tier.tc{color:#fff;background:var(--tierc,#7a8799);border-radius:6px;padding:0 5px;line-height:17px}
+.secq{font-size:13px;font-weight:700;margin:0 4px 6px;color:var(--ink)}
+.team{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px}
+.team>h3{margin:0;padding:10px 12px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:color-mix(in srgb,var(--tc) 14%,var(--card));border-bottom:1px solid var(--line)}
+.team>h3 small{font-size:12px;font-weight:500;color:var(--mute)}
+.team .row .it small{white-space:normal}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:4px}
+.tag.bad{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+.tag.ok{background:color-mix(in srgb,#1f9d55 18%,transparent);color:#1f9d55}
+.tag.lead{background:#d6336c;color:#fff}
+.tips{margin:0 0 12px;padding:10px 14px 10px 30px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:14px;font-size:14px}
+.tips li{margin:3px 0}
 footer{max-width:960px;margin:auto;padding:12px 16px 20px;font-size:12px;color:var(--mute)}
 @media(min-width:700px){.typesel{grid-template-columns:repeat(9,minmax(0,1fr))}.grid3{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
@@ -175,7 +192,7 @@ footer{max-width:960px;margin:auto;padding:12px 16px 20px;font-size:12px;color:v
  <section id="v-field" hidden><div id="fbody"></div></section>
  <section id="v-shop" hidden><div id="sbody"></div></section>
  <section id="v-types" hidden>
-  <div class="typesel" id="tsel"></div>
+  <div class="secq" id="tq"></div><div class="typesel" id="tsel"></div>
   <div class="matchup" id="tmatch"></div>
   <div class="opts" id="topts"></div>
   <div class="list" id="tlist"></div>
@@ -188,7 +205,7 @@ footer{max-width:960px;margin:auto;padding:12px 16px 20px;font-size:12px;color:v
  <a href="#raids" data-t="raids"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Raids</a>
  <a href="#field" data-t="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>Field</a>
  <a href="#shop" data-t="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h16l-1.5 12h-13z"/><path d="M8 8a4 4 0 0 1 8 0"/></svg>Shop</a>
- <a href="#types" data-t="types"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Type meta</a>
+ <a href="#types" data-t="types"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Teams</a>
 </nav>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab" id="grab"></div><div class="sh" id="shH"></div><div class="sb" id="shB"></div></div>
@@ -208,7 +225,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const $=id=>document.getElementById(id);
 let D=null;
 const st=(()=>{try{return JSON.parse(localStorage.getItem('pogo-opts')||'{}')}catch(e){return{}}})();
-const opt=Object.assign({fav:{},wx:'none',ntab:'week',shadow:true,mega:true,legend:true,tier:'All',type:'dragon',cat:'all',shop:'all',fv:'research',egg:'2 km'},st);
+const opt=Object.assign({fav:{},wx:'none',ntab:'week',shadow:true,mega:true,legend:true,tier:'All',tm:'party',type:'dragon',cat:'all',shop:'all',fv:'research',egg:'2 km'},st);
 const save=()=>{try{localStorage.setItem('pogo-opts',JSON.stringify(opt))}catch(e){}};
 let wxBack=null,tab='news',later=false,sheetFn=null,showN=6,lastFocus=null;
 
@@ -276,7 +293,7 @@ function renderSub(){
   if(!ks.some(([k])=>k===opt.shop))opt.shop='all';
   h=ks.map(([k,l])=>`<button data-shop="${k}" aria-pressed="${opt.shop==k}">${l}</button>`).join('');
  }else if(tab==='types'){
-  h=[['raid','Raids'],['max','Max Battles']].map(([k,l])=>`<button data-tm="${k}" aria-pressed="${(opt.tm||'raid')==k}">${l}</button>`).join('');
+  h=[['party','Party teams'],['raid','Top attackers'],['max','Max Battles']].map(([k,l])=>`<button data-tm="${k}" aria-pressed="${(opt.tm||'party')==k}">${l}</button>`).join('');
  }else if(tab==='field'){
   h=[['research','Field Research'],['eggs','Eggs'],['rocket','Team Rocket'],['nom','Nominate']].map(([k,l])=>`<button data-fv="${k}" aria-pressed="${opt.fv==k}">${l}</button>`).join('');
  }else if(tab==='raids'){
@@ -362,10 +379,11 @@ function evSheet(e){const s=pd(e.start),en=pd(e.end),now=new Date(),n=e.nw!=null
 }
 function newsSheet(n){openSheet(`<span class="ico" style="background:var(--brand)"><b>NEWS</b></span><span class="it"><small>${esc(n.date||'')}</small><h2 id="shT">${esc(n.title)}</h2></span>`,`<ul>${(n.points||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`)}
 const tierOf=b=>b.shadow?'Shadow':b.tier.replace(' Raids','').replace('-Star','★');
+const tierC=b=>{const t=tierOf(b);return t=='Shadow'?'#6b3fa0':/Mega|Primal/.test(t)?'#d6336c':t.startsWith('5')?'#3a63d6':t.startsWith('3')?'#e08a00':t.startsWith('1')?'#8a97a8':'#c2298a'};
 const bossKey=b=>D.current.includes(b)?'c'+D.current.indexOf(b):'u'+D.upcoming.indexOf(b);
 const bossBy=k=>(k[0]=='c'?D.current:D.upcoming)[+k.slice(1)];
 function tile(b,up){const s=pd(b.when&&b.when.start);
- return `<button class="tile" style="--tc:${TC[b.types[0]]||'var(--brand)'}" data-boss="${bossKey(b)}">${isFav('b:'+b.name)?`<span class="fv">${starSVG(1)}</span>`:''}<span class="tier">${esc(tierOf(b))}</span>${(()=>{const nd=need(b);return nd?`<span class="tier" style="left:auto;right:8px;color:var(--brand)">${nd.short}</span>`:''})()}${b.sp?sprite(b.sp,64):''}<b>${esc(b.name)}${b.shiny||shI(b.sp)?SHI:''}</b><small class="tw">${dots(b.types)}</small><small class="tw"><em>Weak</em>${matchups(b.types).filter(x=>x[0]>1).flatMap(x=>x[1]).slice(0,4).map(t=>ticon(t,16)).join('')}</small>${b.cp?`<small class="hc">Hundo <span>${b.cp.normal.max}</span></small><small class="hc">Boosted <span>${b.cp.boosted.max}</span></small>`:''}${up&&s?`<small class="when">From ${s.toLocaleDateString(undefined,{timeZone:MYT,day:'numeric',month:'short'})}</small>`:''}</button>`}
+ return `<button class="tile" style="--tc:${TC[b.types[0]]||'var(--brand)'}" data-boss="${bossKey(b)}">${isFav('b:'+b.name)?`<span class="fv">${starSVG(1)}</span>`:''}<span class="tier tc" style="--tierc:${tierC(b)}">${esc(tierOf(b))}</span>${(()=>{const nd=need(b);return nd?`<span class="tier" style="left:auto;right:8px;color:var(--brand)">${nd.short}</span>`:''})()}${b.sp?sprite(b.sp,64):''}<b>${esc(b.name)}${b.shiny||shI(b.sp)?SHI:''}</b><small class="tw">${dots(b.types)}</small><small class="tw"><em>Weak</em>${matchups(b.types).filter(x=>x[0]>1).flatMap(x=>x[1]).slice(0,4).map(t=>ticon(t,16)).join('')}</small>${b.cp?`<small class="hc">Hundo <span>${b.cp.normal.max}</span></small><small class="hc">Boosted <span>${b.cp.boosted.max}</span></small>`:''}${up&&s?`<small class="when">From ${s.toLocaleDateString(undefined,{timeZone:MYT,day:'numeric',month:'short'})}</small>`:''}</button>`}
 function renderRaids(){
  let h='';
  if(opt.tier==='Soon')h=`<div class="tiles">${D.upcoming.map(b=>tile(b,1)).join('')}</div>`;
@@ -536,9 +554,46 @@ function renderMax(t){
  $('tlist').innerHTML=rows.map((r,i)=>`<div class="row"><span class="n">${i+1}</span>${sprite(r.id,48)}<span class="it"><strong>${esc(sname(r.id))}${shI(r.id)}${r.g?'<span class="bd" style="background:#c2298a">G-Max</span>':''}</strong><small>${ticon(t,12)} ${mv(r.f,r.fe)} → Max ${esc(t)} move</small><div class="track"><div style="width:${r.sc}%;background:${TC[t]}"></div></div></span><span class="dps">${Math.round(r.sc)}<small>score</small></span></div>`).join('')||'<p class="empty">No Dynamax Pokémon has a fast move of this type.</p>';
  $('tlist').innerHTML+=`<div class="day" style="padding:0 12px">Best tanks for Max Guard (any type)</div>${(D.tanks||[]).map((r,i)=>`<div class="row"><span class="n">${i+1}</span>${sprite(r.id,40)}<span class="it"><strong>${esc(sname(r.id))}${shI(r.id)}${r.g?'<span class="bd" style="background:#c2298a">G-Max</span>':''}</strong></span></div>`).join('')}`;
 }
+const baseId=id=>id.replace(/_(shadow|mega(_[xy])?|primal)$/,'');
+function partyPool(t){
+ const atk=TYPES.filter(a=>SEm[a].split(' ').includes(t)),out=[];
+ for(const a of atk)for(const r of (D.meta[a]||[])){const s=D.species[r.id];if(!s)continue;
+  const take=eff(t,s.t),sc=Math.pow(r.dps*r.dps*r.dps*r.tdo/take,.25);out.push(Object.assign({at:a,take,psc:sc},r))}
+ return out.sort((x,y)=>y.psc-x.psc);
+}
+function pickTeam(pool,ok,n){
+ const seen=new Set(),team=[];let mega=0;
+ for(const r of pool){const s=D.species[r.id],b=baseId(r.id);
+  if(!ok(s)||seen.has(b)||(s.m&&mega))continue;
+  seen.add(b);if(s.m)mega=1;team.push(r);if(team.length===n)break}
+ return team.sort((x,y)=>D.species[y.id].m-D.species[x.id].m);
+}
+function teamHTML(title,sub,team,t){
+ if(!team.length)return '';
+ const mx=Math.max(...team.map(r=>r.psc));
+ return `<div class="team" style="--tc:${TC[t]}"><h3><span>${title}</span><small>${sub}</small></h3>${team.map((r,i)=>{const s=D.species[r.id];
+  return `<div class="row"><span class="n">${i+1}</span>${sprite(r.id,48)}<span class="it"><strong>${esc(sname(r.id))}${shI(r.id)}${badge(s)}${s.m?'<span class="tag lead">Lead</span>':''}${r.take>1?`<span class="tag bad">weak ×${r.take>2?'2.56':'1.6'}</span>`:r.take<1?'<span class="tag ok">resists</span>':''}</strong><small>${ticon(r.at,14)} ${mv(r.f,r.fe)} · ${mv(r.c,r.ce)}</small><div class="track"><div style="width:${(100*r.psc/mx).toFixed(1)}%;background:${TC[r.at]}"></div></div></span><span class="dps">${r.dps}<small>DPS</small></span></div>`}).join('')}</div>`;
+}
+function renderParty(t){
+ $('tsel').innerHTML=TYPES.map(x=>`<button data-type="${x}" aria-pressed="${opt.type==x}" style="background:${TC[x]}">${ticon(x,22)}${x}</button>`).join('');
+ const atk=TYPES.filter(a=>SEm[a].split(' ').includes(t));
+ const bosses=D.current.concat(D.upcoming).filter(b=>b.sp&&b.types.includes(t));
+ $('tmatch').innerHTML=`A ${chips([t])} boss is weak to ${chips(atk)} <b>×1.6</b>`+(bosses.length?`<div class="lbl" style="margin:10px 0 6px"><span>${esc(t[0].toUpperCase()+t.slice(1))}-type raid bosses now</span><span>tap for exact counters</span></div><div class="strip">${bosses.map(b=>`<button class="tile" style="width:92px;flex:none;--tc:${TC[b.types[0]]}" data-boss="${bossKey(b)}">${sprite(b.sp,48)}<b style="font-size:12px">${esc(b.name)}</b><small>${esc(tierOf(b))}</small></button>`).join('')}</div>`:'');
+ $('topts').innerHTML=optsHTML();
+ const pool=partyPool(t);
+ const best=pickTeam(pool,s=>(opt.shadow||!s.s)&&(opt.mega||!s.m)&&(opt.legend||!s.l),6);
+ const budget=pickTeam(pool,s=>!s.s&&!s.m&&!s.l,6);
+ $('tlist').innerHTML=`<div style="background:var(--bg)">${teamHTML('Best team','6 Pokémon · uses your filters',best,t)||'<p class="empty">Nothing matches these filters.</p>'}${teamHTML('Budget team','no Legendary, Mega or Shadow',budget,t)}
+ <div class="lbl"><span>Party Play tips</span></div><ul class="tips"><li>Put the Mega first. While it is out, everyone in the raid hits harder, and moves of the Mega's own type get the biggest boost.</li><li>Party of up to 4: attacking together fills Party Power, and your next charged attack does double damage.</li><li>Split the work: if friends bring the best team, bring the budget team as your second line instead of the same six.</li><li>Tags show which picks are <span class="tag bad">weak</span> or <span class="tag ok">resist</span> the boss's own-type moves.</li></ul></div>`;
+ $('tlist').style.cssText='background:none;border:0;border-radius:0;overflow:visible';
+ $('tnote').textContent='Teams are built from each Pokémon’s best moves of a super-effective type at level 40 with best IVs, scored on damage and staying power against this type, and only one Mega per team. Bosses also carry moves of other types, so tap a boss above for its exact counters. Estimates.';
+}
 function renderTypes(){
+ $('tlist').style.cssText='';
  $('tsel').innerHTML=TYPES.map(t=>`<button data-type="${t}" aria-pressed="${opt.type==t}" style="background:${TC[t]}">${ticon(t,22)}${t}</button>`).join('');
  const t=opt.type,se=SEm[t]?SEm[t].split(' '):[];
+ $('tq').textContent=(opt.tm||'party')==='party'?'Which type is the boss you are fighting?':'Which attacking type?';
+ if((opt.tm||'party')==='party'){renderParty(t);return}
  $('tmatch').innerHTML=se.length?`Super effective against ${chips(se)} <b>×1.6</b>`:'Normal moves are not super effective against any type.';
  const hit=D.current.concat(D.upcoming).filter(b=>b.sp&&eff(t,b.types)>1).sort((x,y)=>eff(t,y.types)-eff(t,x.types));
  $('tmatch').innerHTML+=hit.length?`<div class="lbl" style="margin:10px 0 6px"><span>Raid bosses it's strong against now</span><span>tap for counters</span></div><div class="strip">${hit.map(b=>`<button class="tile" style="width:92px;flex:none" data-boss="${bossKey(b)}">${sprite(b.sp,48)}<b style="font-size:12px">${esc(b.name)}</b><small style="color:${eff(t,b.types)>2?'var(--acc)':'#e08a00'};font-weight:800">×${eff(t,b.types)>2?'2.56':'1.6'}</small></button>`).join('')}</div>`:'';
@@ -556,12 +611,14 @@ function openSheet(head,body,re,tc){sheetFn=re||null;$('shH').style.setProperty(
  if(!was)$('shX').focus({preventScroll:true});
 }
 function closeSheet(){nomCur=null;$('sheet').classList.remove('on');$('scrim').classList.remove('on');document.body.style.overflow='';sheetFn=null;showN=6;if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});lastFocus=null}
-const TT={news:'Events',raids:'Raids',types:'Type meta',shop:'Shop & codes',field:'Field guide'};
+const TAC={news:'#1565d8',raids:'#d33a4a',types:'#6a4bc4',field:'#1f8a4c',shop:'#c45f00'};
+const TT={news:'Events',raids:'Raids',types:'Teams & types',shop:'Shop & codes',field:'Field guide'};
 function route(){
  tab=['news','raids','types','shop','field'].includes(location.hash.slice(1))?location.hash.slice(1):'news';
  for(const v of ['news','raids','types','shop','field'])$('v-'+v).hidden=v!==tab;
  document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.t===tab));
  $('ttl').textContent=TT[tab];
+ const ac=TAC[tab];document.documentElement.style.setProperty('--brand',ac);document.querySelector('meta[name=theme-color]').content=ac;
  if($('sheet').classList.contains('on'))closeSheet();
  if(D){renderSub();scrollTo(0,0)}
 }
