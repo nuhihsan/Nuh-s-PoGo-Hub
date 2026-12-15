@@ -1,4 +1,5 @@
 name: Daily refresh
+# Times are UTC; Malaysia is UTC+8.
 
 on:
   schedule:

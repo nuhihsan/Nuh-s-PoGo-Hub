@@ -1,4 +1,5 @@
 name: Phone alerts
+# Times are UTC; Malaysia is UTC+8.
 
 on:
   schedule:
