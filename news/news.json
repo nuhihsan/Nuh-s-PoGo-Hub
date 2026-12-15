@@ -1,14 +1,37 @@
 [
  {
-  "title": "Monthly Content Update Jan2027",
-  "id": "monthly-content-update-jan2027",
-  "date": "",
+  "title": "Warm up for a new year of adventure during Winter Marathon: Warming Up!",
+  "id": "winter-marathon-warming-up-2027",
+  "date": "Tue 5 Jan 2027, 10:00 AM to Mon 11 Jan 2027, 8:00 PM local time",
   "points": [
-   "Weather Boost Visuals: Weather-boosted wild Pokémon will have updated visuals on the Map.",
-   "The January content update brings events like Winter Marathon: Warming Up, Gone Fishing, and two Super Mega Raid Days!",
-   "Additional Pokémon GO Gameplay and Quality-of-Life Updates The following gameplay and quality-of-life updates will be available in Pokémon GO starting December 14, 2026."
-  ],
-  "auto": true
+   "Shiny Clobbopus debuts; more Machop and Scraggy shinies (boosted odds)",
+   "Wild: Mankey, Machop, Makuhita, Scraggy; 5 km Eggs: Galarian Farfetch'd, Tyrogue, Riolu, Clobbopus",
+   "Free Timed Research: 12,600 XP and Stardust, 20 Rare Candy, 10 Rare Candy XL, visor Pikachu (claim by 11 Jan, 8 PM)",
+   "Field Research gives Medicham or Lopunny Mega Energy from 8 Jan",
+   "GO Pass Deluxe US$4.99 (US$6.99 with +6 Ranks); no GO Points cap from 9 Jan"
+  ]
+ },
+ {
+  "title": "January 2027 Community Day: Charcadet",
+  "id": "communityday-january-2027-charcadet",
+  "date": "Sat 16 Jan 2027, 2:00 PM to 5:00 PM local time",
+  "points": [
+   "Charcadet spawns everywhere; Shiny and Special Background Charcadet possible",
+   "Evolve by 9 PM: Armarouge gets Armor Cannon, Ceruledge gets Bitter Blade (3 Psychic or Ghost wins with Charcadet as buddy until 9 PM)",
+   "3× catch Stardust, 2× Candy, 2× Candy XL chance (level 31+), 3-hour Incense",
+   "Until 9 PM: one extra Special Trade, 50% cheaper trades, 1-hour Lures that attract Charcadet",
+   "Special Research ticket US$1.99: 3 Special Background Charcadet, Premium Battle Pass, Rare Candy XL"
+  ]
+ },
+ {
+  "title": "January Content Update & Gameplay and Quality-of-Life Updates",
+  "id": "monthly-content-update-jan2027",
+  "date": "January 2027",
+  "points": [
+   "January events: Winter Marathon: Warming Up, Gone Fishing and two Super Mega Raid Days",
+   "Single-Tap Appraisal: one tap on the appraisal button shows a Pokémon's stats",
+   "Weather-boosted wild Pokémon now look different on the map"
+  ]
  },
  {
   "title": "January 2027 Community Day Classic: Treecko",
@@ -114,29 +137,6 @@
    "Gigantamax Inteleon in 6-star Max Battles, with a shiny debut.",
    "8× Max Particles from Power Spots, 1,600 particle limit, more Power Spots.",
    "Ticket US$4.99: Max Mushroom, 25,000 XP, 6,400 Max Particles, 2× Max Battle XP."
-  ]
- },
- {
-  "title": "Get ready for the Pokémon Champions Celebration Event!",
-  "id": "pokemon-champions-celebration-event-2026",
-  "date": "Tue 8 Dec, 10:00 AM to Mon 14 Dec 2026, 8:00 PM local time",
-  "points": [
-   "Wild: Charmander, Starly, Grookey, Absol and Gible, all can be shiny.",
-   "1-star: Bagon, Litten, Frigibax. 3-star: Raichu, Garchomp, Rillaboom.",
-   "5-star: Latias, Latios, Heatran, Cobalion, Terrakion, Virizion, Regieleki, Regidrago (event-only special backgrounds possible).",
-   "Field Research rewards Rare Candy; more Kecleon at PokéStops.",
-   "GO Pass: Rank 1 gives 7× Transporter Energy, Rank 10 gives 2× catch Candy, Rank 20 gives +3,000 raid XP and up to 2 free Raid Passes a day.",
-   "GO Pass Deluxe US$4.99; Deluxe + 6 Ranks US$6.99. Rewards expire 16 Dec, 8:00 PM."
-  ]
- },
- {
-  "title": "Make a splash during the Tropical Paradise event in Pokémon GO!",
-  "id": "tropical-paradise-2026",
-  "date": "Tue 1 Dec to Mon 7 Dec 2026 (ended)",
-  "points": [
-   "Wild: Slowpoke, Shellder, Wingull, Slakoth and rare Snorlax; later Hoppip, Lotad, Shroomish and Alolan Exeggutor.",
-   "Pyukumuku debuted in 3-star raids.",
-   "Mega Slowbro could reach Super Max Level."
   ]
  }
 ]

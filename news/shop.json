@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-15",
+ "checked": "2026-12-16",
  "items": [
   {
    "kind": "box",
@@ -49,6 +49,20 @@
    "price": "US$1.99",
    "what": "3 Special Background Treecko encounters, extra Treecko encounters, a Premium Battle Pass and a Rare Candy XL",
    "until": "Sat 2 Jan 2027, 5:00 PM local time"
+  },
+  {
+   "kind": "ticket",
+   "name": "Charcadet Community Day Special Research",
+   "price": "US$1.99",
+   "what": "3 Special Background Charcadet, extra Charcadet encounters, a Premium Battle Pass and a Rare Candy XL. Giftable to Great Friends.",
+   "until": "Sat 16 Jan 2027, 5:00 PM local time"
+  },
+  {
+   "kind": "ticket",
+   "name": "GO Pass Deluxe: Winter Marathon",
+   "price": "US$4.99 (US$6.99 with +6 Ranks)",
+   "what": "Deluxe track: 3× spin XP at Rank 10, ¼ hatch distance at Rank 20",
+   "until": "Mon 11 Jan 2027, 8:00 PM local time"
   },
   {
    "kind": "ticket",
