@@ -1,5 +1,33 @@
 [
  {
+  "title": "Gone Fishing 2027",
+  "id": "gone-fishing-2027",
+  "date": "> Skip to content GO Tour News Seasons EVENTS All Events Featured In-Person Events Map Community LEADERBOARD Shop Web St",
+  "points": [
+   "Rainy Lure Modules activated during the event will last twice as long.",
+   "GO Pass Deluxe: 2× XP for winning Raid Battles.",
+   "2× XP for Nice Throws or better.",
+   "Encounters with event-themed Pokémon",
+   "Rainy Lure Module",
+   "Additional encounters with even more event-themed Pokémon!"
+  ],
+  "auto": true
+ },
+ {
+  "title": "Go Pass January 2027",
+  "id": "go-pass-january-2027",
+  "date": "> Skip to content GO Tour News Seasons EVENTS All Events Featured In-Person Events Map Community LEADERBOARD Shop Web St",
+  "points": [
+   "Encounter with Reshiram*",
+   "Rare Candy XL",
+   "Additional encounters with even more Pokémon!",
+   "Increased XP for increasing Friendship levels.",
+   "2× Friendship bonus damage in raids.",
+   "2× Daily Adventure Incense duration."
+  ],
+  "auto": true
+ },
+ {
   "title": "Gigantamax Inteleon returns in a special Max Battle event",
   "id": "gmax-inteleon-returns",
   "date": "Sun 17 Jan 2027, 2:00 PM to 5:00 PM local time (GMT+8 to GMT+14, includes Malaysia)",
@@ -116,30 +144,6 @@
    "GO Pass: Rank 1 halves hatch distance; Rank 20 gives 1.5× raid XP. Deluxe adds 2× Stardust from Gifts and a free daily Raid Pass from Gyms.",
    "Mega Glalie can reach Super Max Level with the new Ice Beam+ attack.",
    "GO Pass Deluxe US$4.99; Deluxe + 6 Ranks US$6.99. Rewards expire 30 Dec, 8:00 PM local time."
-  ]
- },
- {
-  "title": "A refreshed ticketing experience is here, just in time for Pokémon GO Tour: Alola!",
-  "id": "live-events-ticketing-improvements-2026",
-  "date": "Tickets on sale from 2 Dec 2026",
-  "points": [
-   "GO Tour: Alola tickets for Kaohsiung and Los Angeles are on sale.",
-   "New ticket site: sign in with the Pokémon GO app, Pokémon Trainer Central or Apple.",
-   "Choose Park Experience or City Explorer, then the day, time slot and ticket option.",
-   "You can add friends who are Great Friends or higher."
-  ]
- },
- {
-  "title": "Clone Pokémon strike back during Clone Special Raid Day!",
-  "id": "clone-special-raid-day-2026",
-  "date": "Sat 19 Dec 2026",
-  "points": [
-   "1-star: Clone Pikachu. 3-star: Clone Venusaur, Charizard and Blastoise (about 6:00 AM to 9:00 PM, except 2 to 5 PM).",
-   "5-star Armored Mewtwo with Psystrike only from 2:00 to 5:00 PM local time.",
-   "No shiny Armored Mewtwo or shiny Clone Pokémon.",
-   "Normal Mega, 5-star and Shadow raids are paused that day.",
-   "Up to 6 free Raid Passes from Gyms; Remote Raid limit raised to 20.",
-   "Ticket US$4.99: up to 14 Raid Passes, better Rare Candy XL odds, +50% raid XP, 2× raid Stardust."
   ]
  }
 ]
