@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["site/**", "news/**", "build.py", "tools/**", ".github/workflows/daily.yml"]
+    paths: ["site/**", "news/**", "build.py", "pvp.py", "tools/**", ".github/workflows/daily.yml"]
 
 permissions:
   contents: write

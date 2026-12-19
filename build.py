@@ -6,6 +6,7 @@ Sources (all free, fetched from raw.githubusercontent.com / github.com):
   - PvPoke gamemaster: species, base stats, typings, movepools
   - PokeMiners game master: PvE (raid/gym) move power, duration, energy
   - PokeMiners pogo_assets: in-game Pokemon icons
+  - PvPoke rankings + ScrapedDuck GO Battle League schedule: PvP tab (see pvp.py)
 Optional: news/news.json  (list of {title,url,date?}) for official headlines.
 
 Usage: python3 build.py   (writes site/data.json and site/sprites.webp)
@@ -624,6 +625,16 @@ def main():
     dex_pos = build_small_atlas({x["id"]: icon_names(x["id"], x["d"], icon_list) for x in sidx})
     for x in sidx:
         x["i"] = dex_pos.get(x["id"], -1)
+    # ---- PvP: GO Battle League rotation, meta, teams with simulated win rates
+    try:
+        import pvp
+        def icon_idx(i):
+            b = re.sub(r"_shadow$", "", i)
+            return dex_pos.get(b, dex_pos.get(b.split("_")[0], -1))
+        pvpdata = pvp.build(ev, pv, fetch, eff, icon_idx)
+    except Exception as e_:
+        print("pvp build failed", e_, file=sys.stderr)
+        pvpdata = {}
     amap = {a["id"]: a for a in atks}
     species = {}
     for sid in need:
@@ -650,7 +661,7 @@ def main():
             used |= {c["f"], c["c"]}
     data = dict(updated=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), cell=CELL, cols=cols,
                 species=species, moves={m: mnames.get(m, m.title().replace("_", " ")) for m in used},
-                current=current, upcoming=upcoming, meta=meta, events=events, news=news, shop=shop, research=research, eggs=eggs, rocket=rocket, rcounters=rcache, maxmeta=maxmeta, tanks=tanks, search=sidx)
+                current=current, upcoming=upcoming, meta=meta, events=events, news=news, shop=shop, research=research, eggs=eggs, rocket=rocket, rcounters=rcache, maxmeta=maxmeta, tanks=tanks, search=sidx, pvp=pvpdata)
     with open(os.path.join(SITE, "data.json"), "w") as f:
         json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
     print(f"ok: {len(current)} current bosses, {len(upcoming)} upcoming, {len(events)} events, "
