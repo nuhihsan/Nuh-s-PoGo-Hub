@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-19",
+ "checked": "2026-12-20",
  "items": [
   {
    "kind": "box",
@@ -77,6 +77,20 @@
    "price": "US$7.99 (US$9.99 with +10 Ranks)",
    "what": "Timed Incubator at Rank 20, a Super Incubator, 50 Gifts a day, extra encounters",
    "until": "Tue 5 Jan, 10:00 AM local time"
+  },
+  {
+   "kind": "ticket",
+   "name": "GO Pass Deluxe: January",
+   "price": "US$7.99 (US$9.99 with +10 Ranks)",
+   "what": "Deluxe track ending in a Lucky Trinket, extra encounters, higher gift limits",
+   "until": "Tue 2 Feb 2027, 10:00 AM local time"
+  },
+  {
+   "kind": "ticket",
+   "name": "GO Pass Deluxe: Gone Fishing",
+   "price": "US$4.99 (US$6.99 with +6 Ranks)",
+   "what": "2× raid XP from Rank 1, 2× Nice Throw XP at Rank 20",
+   "until": "Mon 25 Jan 2027, 8:00 PM local time"
   },
   {
    "kind": "web",
