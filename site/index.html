@@ -175,9 +175,9 @@ header,.pbtn{transition:background .2s}
 .lgc>h3{margin:0;padding:10px 12px;font-size:15px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:color-mix(in srgb,var(--brand) 12%,var(--card));border-bottom:1px solid var(--line)}
 .lgc>h3 small{font-size:12px;font-weight:600;color:var(--mute)}
 .lgc .item:last-child{border-bottom:0}
-.cpb{display:inline-grid;place-items:center;min-width:44px;height:44px;border-radius:12px;color:#fff;font-weight:800;font-size:12px;line-height:1.1;text-align:center;flex:none;padding:0 4px}
+.pcp{display:inline-grid;place-items:center;min-width:44px;height:44px;border-radius:12px;color:#fff;font-weight:800;font-size:12px;line-height:1.1;text-align:center;flex:none;padding:0 4px}
 .rules{margin:0;padding:8px 12px 10px 28px;font-size:13px;color:var(--mute)}
-.wr{display:inline-block;font-weight:800;font-size:12px;padding:1px 7px;border-radius:99px;color:#fff;background:var(--brand)}
+.pwr{display:inline-block;font-weight:800;font-size:12px;padding:1px 7px;border-radius:99px;color:#fff;background:var(--brand)}
 .role{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:1px 6px;border-radius:6px;background:var(--soft);color:var(--ink);margin-right:4px}
 .thr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 12px;font-size:12px;color:var(--mute)}
 footer{max-width:960px;margin:auto;padding:12px 16px 20px;font-size:12px;color:var(--mute)}
@@ -645,7 +645,7 @@ const pbd=m=>m.s?'<span class="bd s">Shadow</span>':m.m?'<span class="bd m">Mega
 function pmv(m,full){const mv=PV().mv,el=id=>m.e&&m.e.includes(id)?'*':'';
  const one=(id,c)=>{const x=mv[id]||[id,'normal',0];return `${ticon(x[1],12)} ${esc(x[0])}${el(id)}${full&&c?` <span style="color:var(--mute)">${x[2]} energy</span>`:''}`};
  return full?`<b>Fast</b> ${one(m.ms[0])}<br><b>Charged</b> ${m.ms.slice(1).map(id=>one(id,1)).join(' · ')}`:`${one(m.ms[0])} · ${m.ms.slice(1).map(id=>one(id)).join(', ')}`}
-function cpBadge(cp){return `<span class="cpb" style="background:${CPC[cp]||'#888'}">${CPN[cp]||cp}<br><small style="font-weight:600;font-size:10px">${cp>=10000?'no cap':cp.toLocaleString()}</small></span>`}
+function cpBadge(cp){return `<span class="pcp" style="background:${CPC[cp]||'#888'}">${CPN[cp]||cp}<br><small style="font-weight:600;font-size:10px">${cp>=10000?'no cap':cp.toLocaleString()}</small></span>`}
 const lgShort=L=>/Mega Edition/.test(L.t)?`${CPN[L.cp]||''} Mega`:/Cup/.test(L.t)?L.t.replace(/:.*$/,'')+(L.cp!==1500?` (${CPN[L.cp]})`:''):L.t.replace(' League','');
 function lgPicker(cur){const P=PV();return `<div class="opts sx">${pvKeys().map(k=>`<button data-plg="${k}" aria-pressed="${k===cur}">${esc(lgShort(P.lg[k]))}</button>`).join('')}</div>`}
 function lgHead(k){const L=PV().lg[k];const w=pvWhen(k);
@@ -671,7 +671,7 @@ function renderPvp(){if(!D)return;const P=PV(),el=$('pbody');
   h+=`<div class="lbl"><span>Top ${L.top.length} meta Pokémon</span><span>tap for counters</span></div><div class="list">${L.top.map((id,i)=>{const m=L.mon[id];return `<button class="row" style="width:100%;text-align:left" data-pmon="${id}" data-pk="${k}"><span class="n">${i+1}</span>${psp(m,44)}<span class="it" style="flex:1;min-width:0"><strong>${esc(m.n)}</strong><small style="white-space:normal">${pmv(m)}</small><div class="track"><div style="width:${(100*(m.sc||0)/mx).toFixed(1)}%;background:${TC[m.t[0]]}"></div></div></span><span class="dps">${m.wr!=null?m.wr+'%':''}<small>win</small></span></button>`}).join('')}</div>
   <p class="note">Ranked by PvPoke's overall score (the bar) with their recommended moves. Win % is how often it wins 1-on-1 against the top ${L.top.length} at 0, 1 and 2 shields in our own simulation. * marks a legacy move that needs an Elite TM.</p>`;
  }else{
-  h+=L.teams.map((t,ti)=>`<div class="team" style="--tc:var(--brand)"><h3><span>${ti===0?'Best team':'Option '+(ti+1)}</span><span class="wr">${t.wr}% win rate</span></h3>${t.m.map((id,i)=>{const m=L.mon[id];
+  h+=L.teams.map((t,ti)=>`<div class="team" style="--tc:var(--brand)"><h3><span>${ti===0?'Best team':'Option '+(ti+1)}</span><span class="pwr">${t.wr}% win rate</span></h3>${t.m.map((id,i)=>{const m=L.mon[id];
    return `<button class="row" style="width:100%;text-align:left" data-pmon="${id}" data-pk="${k}">${psp(m,48)}<span class="it" style="flex:1;min-width:0"><strong><span class="role">${['Lead','Switch','Closer'][i]}</span>${esc(m.n)}</strong><small style="white-space:normal">${pmv(m)}</small></span><span class="dps">${m.wr!=null?m.wr+'%':''}<small>win</small></span></button>`}).join('')}
    ${t.th&&t.th.length?`<div class="thr"><b style="color:var(--ink)">Watch out for</b>${t.th.map(id=>{const m=L.mon[id];return m?`<button data-pmon="${id}" data-pk="${k}" style="display:inline-flex;align-items:center;gap:2px">${psp(m,32)}${esc(m.n)}</button>`:''}).join('')}</div>`:''}</div>`).join('')||'<p class="empty">No team ideas for this league yet.</p>';
   h+=`<ul class="tips"><li><b>Lead</b> opens the battle: it should win or trade shields evenly against common leads.</li><li><b>Switch</b> comes in when the lead matchup is bad. It needs to be safe against a lot of the meta.</li><li><b>Closer</b> finishes the game: bulky, or strong once shields are gone.</li><li>Win rate is the team's average 1-on-1 win rate against the top ${L.top.length} meta Pokémon at 0, 1 and 2 shields, from our own battle simulation. It is an estimate, real games also depend on switching and shield timing.</li></ul>`;
