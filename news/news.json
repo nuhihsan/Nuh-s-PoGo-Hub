@@ -1,5 +1,19 @@
 [
  {
+  "title": "Event Manila 30Th Anniversary 2027",
+  "id": "event-manila-30th-anniversary-2027",
+  "date": "",
+  "points": [
+   "2× XP for spinning PokéStops",
+   "2× XP for catching Pokémon with Nice, Great, and Excellent Throws",
+   "1/2 Stardust cost for trades",
+   "1-hour Lure Modules",
+   "Increased Candy for catching * Pokémon with Nice, Great, and Excellent Throws",
+   "Redeem a special Pokémon GO PokéXciting! sticker."
+  ],
+  "auto": true
+ },
+ {
   "title": "Type: Null and Silvally arrive in Pokémon GO during Pokémon GO Tour: Alola!",
   "id": "type-null-and-silvally",
   "date": "Global: Sat 27 to Sun 28 Feb 2027; research for all from Mon 1 Mar, 10:00 AM local time",
@@ -126,18 +140,6 @@
    "Features Psyduck, Marill and party-hat Squirtle.",
    "Research stages open 21 Dec, 4 Jan and 18 Jan at 10:00 AM local time.",
    "Scavenger hunt in Melbourne, Buenos Aires, Rio de Janeiro and Santiago for an extra party-hat Squirtle encounter."
-  ]
- },
- {
-  "title": "A ringing good time awaits on Chingling Hatch Day!",
-  "id": "chingling-hatch-day-2026",
-  "date": "Sat 26 Dec 2026, 11:00 AM to 5:00 PM local time",
-  "points": [
-   "Chingling hatches far more often from 2 km Eggs, with boosted shiny odds.",
-   "Bonuses: 2× hatch Candy, ½ hatch distance, more 2 km Eggs from PokéStops.",
-   "Free Timed Research: an Incubator and XP.",
-   "Paid Timed Research (US$1.99): ¼ hatch distance, a Star Piece and two Super Incubators.",
-   "Finish and claim research by 5:00 PM local time that day."
   ]
  }
 ]
