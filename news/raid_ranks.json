@@ -1,0 +1,90 @@
+{
+ "Dedenne wearing Holiday Attire": {
+  "pve": 76,
+  "type": "electric",
+  "great": 351,
+  "ultra": 630
+ },
+ "Wooloo wearing Holiday Attire": {
+  "pve": 137,
+  "type": "normal"
+ },
+ "Rolycoly": {
+  "pve": 85,
+  "type": "rock"
+ },
+ "Sudowoodo wearing winter attire": {
+  "pve": 44,
+  "type": "rock",
+  "great": 424,
+  "ultra": 457
+ },
+ "Tangrowth wearing holiday attire": {
+  "pve": 17,
+  "type": "grass",
+  "great": "over",
+  "ultra": 385,
+  "master": 283
+ },
+ "Charjabug wearing winter attire": {
+  "pve": 72,
+  "type": "bug",
+  "great": 40
+ },
+ "Clodsire wearing holiday attire": {
+  "pve": 55,
+  "type": "poison",
+  "great": 12,
+  "ultra": 341
+ },
+ "Lugia": {
+  "pve": 40,
+  "type": "psychic",
+  "great": "over",
+  "ultra": 192,
+  "master": 11
+ },
+ "Mega Glalie": {
+  "pve": 7,
+  "type": "ice",
+  "great": 483,
+  "ultra": 415
+ },
+ "Shadow Dratini": {
+  "pve": 98,
+  "type": "dragon"
+ },
+ "Shadow Cacnea": {
+  "pve": 148,
+  "type": "dark"
+ },
+ "Shadow Inkay": {
+  "pve": 162,
+  "type": "psychic"
+ },
+ "Shadow Onix": {
+  "pve": 77,
+  "type": "rock",
+  "great": 1047
+ },
+ "Shadow Lapras": {
+  "pve": 23,
+  "type": "ice",
+  "great": 74,
+  "ultra": 32,
+  "master": 253
+ },
+ "Shadow Stantler": {
+  "pve": 30,
+  "type": "normal",
+  "great": 1096,
+  "ultra": 838
+ },
+ "Shadow Dialga": {
+  "pve": 7,
+  "type": "steel",
+  "great": "over",
+  "ultra": 464,
+  "master": 46
+ }
+}
