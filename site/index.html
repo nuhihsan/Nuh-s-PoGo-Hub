@@ -179,6 +179,15 @@ header,.pbtn{transition:background .2s}
 .tag.lead{background:#d6336c;color:#fff}
 .tips{margin:0 0 12px;padding:10px 14px 10px 30px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:14px;font-size:14px}
 .tips li{margin:3px 0}
+.lgc{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.lgc>h3{margin:0;padding:10px 12px;font-size:15px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:color-mix(in srgb,var(--brand) 12%,var(--card));border-bottom:1px solid var(--line)}
+.lgc>h3 small{font-size:12px;font-weight:600;color:var(--mute)}
+.lgc .item:last-child{border-bottom:0}
+.pcp{display:inline-grid;place-items:center;min-width:44px;height:44px;border-radius:12px;color:#fff;font-weight:800;font-size:12px;line-height:1.1;text-align:center;flex:none;padding:0 4px}
+.rules{margin:0;padding:8px 12px 10px 28px;font-size:13px;color:var(--mute)}
+.pwr{display:inline-block;font-weight:800;font-size:12px;padding:1px 7px;border-radius:99px;color:#fff;background:var(--brand)}
+.role{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:1px 6px;border-radius:6px;background:var(--soft);color:var(--ink);margin-right:4px}
+.thr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 12px;font-size:12px;color:var(--mute)}
 footer{max-width:960px;margin:auto;padding:12px 16px 20px;font-size:12px;color:var(--mute)}
 @media(min-width:700px){.typesel{grid-template-columns:repeat(9,minmax(0,1fr))}.grid3{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
@@ -199,6 +208,7 @@ footer{max-width:960px;margin:auto;padding:12px 16px 20px;font-size:12px;color:v
  <section id="v-raids" hidden><div id="rbody"></div></section>
  <section id="v-field" hidden><div id="fbody"></div></section>
  <section id="v-shop" hidden><div id="sbody"></div></section>
+ <section id="v-pvp" hidden><div id="pbody"></div></section>
  <section id="v-types" hidden>
   <div class="secq" id="tq"></div><div class="typesel" id="tsel"></div>
   <div class="matchup" id="tmatch"></div>
@@ -214,6 +224,7 @@ footer{max-width:960px;margin:auto;padding:12px 16px 20px;font-size:12px;color:v
  <a href="#field" data-t="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>Field</a>
  <a href="#shop" data-t="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h16l-1.5 12h-13z"/><path d="M8 8a4 4 0 0 1 8 0"/></svg>Shop</a>
  <a href="#types" data-t="types"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Teams</a>
+ <a href="#pvp" data-t="pvp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l10 10M4 4h4M4 4v4M20 4L10 14M20 4h-4M20 4v4"/><path d="M12 16l-4 4M7 13l4 4M12 16l4 4M17 13l-4 4"/></svg>PvP</a>
 </nav>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="grab" id="grab"></div><div class="sh" id="shH"></div><div class="sb" id="shB"></div></div>
@@ -233,7 +244,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const $=id=>document.getElementById(id);
 let D=null;
 const st=(()=>{try{return JSON.parse(localStorage.getItem('pogo-opts')||'{}')}catch(e){return{}}})();
-const opt=Object.assign({fav:{},wx:'none',ntab:'week',shadow:true,mega:true,legend:true,tier:'All',tm:'party',type:'dragon',cat:'all',shop:'all',fv:'research',egg:'2 km'},st);
+const opt=Object.assign({fav:{},wx:'none',ntab:'week',shadow:true,mega:true,legend:true,tier:'All',tm:'party',type:'dragon',cat:'all',shop:'all',fv:'research',egg:'2 km',pv:'lg',pl:''},st);
 const save=()=>{try{localStorage.setItem('pogo-opts',JSON.stringify(opt))}catch(e){}};
 let wxBack=null,tab='news',later=false,sheetFn=null,showN=6,lastFocus=null;
 
@@ -302,6 +313,8 @@ function renderSub(){
   h=ks.map(([k,l])=>`<button data-shop="${k}" aria-pressed="${opt.shop==k}">${l}</button>`).join('');
  }else if(tab==='types'){
   h=[['party','Party teams'],['raid','Top attackers'],['max','Max Battles']].map(([k,l])=>`<button data-tm="${k}" aria-pressed="${(opt.tm||'party')==k}">${l}</button>`).join('');
+ }else if(tab==='pvp'){
+  h=[['lg','Leagues'],['meta','Meta'],['team','Best teams']].map(([k,l])=>`<button data-pv="${k}" aria-pressed="${opt.pv==k}">${l}</button>`).join('');
  }else if(tab==='field'){
   h=[['research','Field Research'],['eggs','Eggs'],['rocket','Team Rocket'],['nom','Nominate']].map(([k,l])=>`<button data-fv="${k}" aria-pressed="${opt.fv==k}">${l}</button>`).join('');
  }else if(tab==='raids'){
@@ -637,11 +650,70 @@ function openSheet(head,body,re,tc){sheetFn=re||null;$('shH').style.setProperty(
  if(!was)$('shX').focus({preventScroll:true});
 }
 function closeSheet(){nomCur=null;$('sheet').classList.remove('on');$('scrim').classList.remove('on');document.body.style.overflow='';sheetFn=null;showN=6;if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});lastFocus=null}
-const TAC={news:'#1565d8',raids:'#d33a4a',types:'#6a4bc4',field:'#1f8a4c',shop:'#c45f00'};
-const TT={news:'Events',raids:'Raids',types:'Teams & types',shop:'Shop & codes',field:'Field guide'};
+
+/* ---------------- PvP */
+const CPC={500:'#8a97a8',1500:'#2f6fdb',2500:'#d4a017',10000:'#7b3fc4'};
+const CPN={500:'Little',1500:'Great',2500:'Ultra',10000:'Master'};
+const PV=()=>D.pvp||{sched:[],lg:{},mv:{}};
+function pvLive(now){return (PV().sched||[]).find(w=>pd(w.s)<=now&&now<pd(w.e))}
+function pvKeys(){const P=PV(),ks=[];const now=new Date();
+ for(const w of P.sched||[])for(const l of w.lg)if(P.lg[l.k]&&!ks.includes(l.k))ks.push(l.k);
+ for(const k of Object.keys(P.lg||{}))if(!ks.includes(k))ks.push(k);
+ return ks}
+function pvCur(){const P=PV(),ks=pvKeys();if(ks.includes(opt.pl))return opt.pl;
+ const w=pvLive(new Date());const k=w&&w.lg.map(l=>l.k).find(k=>P.lg[k]&&P.lg[k].top.length);return k||ks.find(k=>P.lg[k].top.length)||ks[0]}
+function pvWhen(k){const now=new Date();const ws=(PV().sched||[]).filter(w=>w.lg.some(l=>l.k===k)&&pd(w.e)>now);
+ if(!ws.length)return '';const w=ws[0],s=pd(w.s),e=pd(w.e);
+ return s<=now?`<span class="live">Live · ends in ${rel(e-now)}</span>`:`From ${s.toLocaleDateString(undefined,{timeZone:MYT,weekday:'short',day:'numeric',month:'short'})}`}
+function psp(m,z){if(!m||m.i<0)return `<span class="sp" style="width:${z}px;height:${z}px"></span>`;const cols=40;
+ return `<span class="dx" role="img" aria-label="${esc(m.n)}" style="width:${z}px;height:${z}px;background-size:${cols*z}px auto;background-position:-${(m.i%cols)*z}px -${Math.floor(m.i/cols)*z}px"></span>`}
+const pbd=m=>m.s?'<span class="bd s">Shadow</span>':m.m?'<span class="bd m">Mega</span>':'';
+function pmv(m,full){const mv=PV().mv,el=id=>m.e&&m.e.includes(id)?'*':'';
+ const one=(id,c)=>{const x=mv[id]||[id,'normal',0];return `${ticon(x[1],12)} ${esc(x[0])}${el(id)}${full&&c?` <span style="color:var(--mute)">${x[2]} energy</span>`:''}`};
+ return full?`<b>Fast</b> ${one(m.ms[0])}<br><b>Charged</b> ${m.ms.slice(1).map(id=>one(id,1)).join(' · ')}`:`${one(m.ms[0])} · ${m.ms.slice(1).map(id=>one(id)).join(', ')}`}
+function cpBadge(cp){return `<span class="pcp" style="background:${CPC[cp]||'#888'}">${CPN[cp]||cp}<br><small style="font-weight:600;font-size:10px">${cp>=10000?'no cap':cp.toLocaleString()}</small></span>`}
+const lgShort=L=>/Mega Edition/.test(L.t)?`${CPN[L.cp]||''} Mega`:/Cup/.test(L.t)?L.t.replace(/:.*$/,'')+(L.cp!==1500?` (${CPN[L.cp]})`:''):L.t.replace(' League','');
+function lgPicker(cur){const P=PV();return `<div class="opts sx">${pvKeys().map(k=>`<button data-plg="${k}" aria-pressed="${k===cur}">${esc(lgShort(P.lg[k]))}</button>`).join('')}</div>`}
+function lgHead(k){const L=PV().lg[k];const w=pvWhen(k);
+ return `<div class="lgc"><h3><span>${esc(L.t)}</span><small>${w}</small></h3><ul class="rules">${L.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`}
+function renderPvp(){if(!D)return;const P=PV(),el=$('pbody');
+ if(!P.lg||!Object.keys(P.lg).length){el.innerHTML='<p class="empty">PvP data is not available right now. It refreshes every morning.</p>';return}
+ const v=opt.pv||'lg',now=new Date();
+ if(v==='lg'){
+  const ws=(P.sched||[]).filter(w=>pd(w.e)>now);
+  const card=(w,i)=>{const s=pd(w.s),e=pd(w.e),live=s<=now;
+   return `<div class="lgc"><h3><span>${live?'This week':'From '+s.toLocaleDateString(undefined,{timeZone:MYT,weekday:'short',day:'numeric',month:'short'})}</span><small>${live?`<span class="live">Ends in ${rel(e-now)}</span>`:fmt(s)}</small></h3>${w.lg.map(l=>{const L=P.lg[l.k];const cp=L?L.cp:1500;
+    return `<button class="item" data-plg="${l.k}" data-go="meta">${cpBadge(cp)}<span class="it"><strong>${esc(l.t)}</strong><small style="white-space:normal">${esc(L?L.rules.slice(0,2).join(' '):'')}</small>${L&&L.top.length?`<small style="color:var(--brand);font-weight:700">Top pick: ${esc(L.mon[L.top[0]].n)} · ${L.teams.length} team ideas</small>`:'<small>Meta rankings not published yet</small>'}</span><span class="chev">›</span></button>`}).join('')}</div>`};
+  const season=ws[0]&&ws[0].season;
+  el.innerHTML=(season?`<div class="lbl"><span>GO Battle League · ${esc(season)}</span><span>Malaysia time</span></div>`:'')+(ws.map(card).join('')||'<p class="empty">No Battle League schedule found.</p>')+
+   `<div class="lbl"><span>Open leagues</span><span>always good to prepare</span></div><div class="lgc">${['all-1500','all-2500','all-10000'].filter(k=>P.lg[k]).map(k=>{const L=P.lg[k];return `<button class="item" data-plg="${k}" data-go="meta">${cpBadge(L.cp)}<span class="it"><strong>${esc(L.t)}</strong><small>Top pick: ${esc(L.top.length?L.mon[L.top[0]].n:'-')}</small></span><span class="chev">›</span></button>`}).join('')}</div>
+   <p class="note">Leagues change every Tuesday night (about 5 AM Wednesday Malaysia time). Tap a league for its meta and best teams.</p>`;
+  return}
+ const k=pvCur(),L=P.lg[k];
+ let h=lgPicker(k)+lgHead(k);
+ if(!L.top.length){el.innerHTML=h+'<p class="empty">Meta rankings for this cup are not published yet. They usually appear a few days before it starts.</p>';return}
+ if(v==='meta'){
+  const mx=L.mon[L.top[0]].sc||100;
+  h+=`<div class="lbl"><span>Top ${L.top.length} meta Pokémon</span><span>tap for counters</span></div><div class="list">${L.top.map((id,i)=>{const m=L.mon[id];return `<button class="row" style="width:100%;text-align:left" data-pmon="${id}" data-pk="${k}"><span class="n">${i+1}</span>${psp(m,44)}<span class="it" style="flex:1;min-width:0"><strong>${esc(m.n)}</strong><small style="white-space:normal">${pmv(m)}</small><div class="track"><div style="width:${(100*(m.sc||0)/mx).toFixed(1)}%;background:${TC[m.t[0]]}"></div></div></span><span class="dps">${m.wr!=null?m.wr+'%':''}<small>win</small></span></button>`}).join('')}</div>
+  <p class="note">Ranked by PvPoke's overall score (the bar) with their recommended moves. Win % is how often it wins 1-on-1 against the top ${L.top.length} at 0, 1 and 2 shields in our own simulation. * marks a legacy move that needs an Elite TM.</p>`;
+ }else{
+  h+=L.teams.map((t,ti)=>`<div class="team" style="--tc:var(--brand)"><h3><span>${ti===0?'Best team':'Option '+(ti+1)}</span><span class="pwr">${t.wr}% win rate</span></h3>${t.m.map((id,i)=>{const m=L.mon[id];
+   return `<button class="row" style="width:100%;text-align:left" data-pmon="${id}" data-pk="${k}">${psp(m,48)}<span class="it" style="flex:1;min-width:0"><strong><span class="role">${['Lead','Switch','Closer'][i]}</span>${esc(m.n)}</strong><small style="white-space:normal">${pmv(m)}</small></span><span class="dps">${m.wr!=null?m.wr+'%':''}<small>win</small></span></button>`}).join('')}
+   ${t.th&&t.th.length?`<div class="thr"><b style="color:var(--ink)">Watch out for</b>${t.th.map(id=>{const m=L.mon[id];return m?`<button data-pmon="${id}" data-pk="${k}" style="display:inline-flex;align-items:center;gap:2px">${psp(m,32)}${esc(m.n)}</button>`:''}).join('')}</div>`:''}</div>`).join('')||'<p class="empty">No team ideas for this league yet.</p>';
+  h+=`<ul class="tips"><li><b>Lead</b> opens the battle: it should win or trade shields evenly against common leads.</li><li><b>Switch</b> comes in when the lead matchup is bad. It needs to be safe against a lot of the meta.</li><li><b>Closer</b> finishes the game: bulky, or strong once shields are gone.</li><li>Win rate is the team's average 1-on-1 win rate against the top ${L.top.length} meta Pokémon at 0, 1 and 2 shields, from our own battle simulation. It is an estimate, real games also depend on switching and shield timing.</li></ul>`;
+ }
+ el.innerHTML=h}
+function pvpSheet(k,id){const L=PV().lg[k];if(!L)return;const m=L.mon[id];if(!m)return;
+ const grid=(ids,lbl)=>ids.length?`<h3>${lbl}</h3><div class="grid3">${ids.map(x=>{const o=L.mon[x];return o?`<button class="c" data-pmon="${x}" data-pk="${k}">${pbd(o)}${psp(o,48)}<b>${esc(o.n)}</b><small>${pmv(o)}</small></button>`:''}).join('')}</div>`:'';
+ openSheet(`<span class="ico">${psp(m,48)}</span><span class="it"><small>${esc(L.t)}</small><h2 id="shT">${esc(m.n)}</h2></span>`,
+  `<dl class="kv"><dt>Rank</dt><dd>#${m.r}${m.sc!=null?` · score ${m.sc}`:''}</dd>${m.wr!=null?`<dt>Win rate</dt><dd>${m.wr}% vs the top ${L.top.length}</dd>`:''}<dt>Type</dt><dd>${chips(m.t)}</dd><dt>Moveset</dt><dd>${pmv(m,1)}</dd></dl>`+
+  grid(m.l,'Counters · these beat it')+grid(m.b,'Good against')+`<p class="note">Counters and best wins from PvPoke at 1 shield each. Tap any Pokémon for its own counters. * needs an Elite TM.</p>`,()=>pvpSheet(k,id),'var(--brand)');
+ $('shB').scrollTop=0}
+const TAC={news:'#1565d8',raids:'#d33a4a',types:'#6a4bc4',field:'#1f8a4c',shop:'#c45f00',pvp:'#0b7f86'};
+const TT={news:'Events',raids:'Raids',types:'Teams & types',shop:'Shop & codes',field:'Field guide',pvp:'PvP battles'};
 function route(){
- tab=['news','raids','types','shop','field'].includes(location.hash.slice(1))?location.hash.slice(1):'news';
- for(const v of ['news','raids','types','shop','field'])$('v-'+v).hidden=v!==tab;
+ tab=['news','raids','types','shop','field','pvp'].includes(location.hash.slice(1))?location.hash.slice(1):'news';
+ for(const v of ['news','raids','types','shop','field','pvp'])$('v-'+v).hidden=v!==tab;
  document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.t===tab));
  $('ttl').textContent=TT[tab];
  const ac=TAC[tab];document.documentElement.style.setProperty('--brand',ac);document.querySelector('meta[name=theme-color]').content=ac;
@@ -667,6 +739,9 @@ document.addEventListener('click',e=>{
  else if(d.tm){opt.tm=d.tm;save();renderSub();renderTypes()}
  else if(d.sx){speciesSheet(D.search[+d.sx])}
  else if(b.id==='srch'){openSearch()}
+ else if(d.pv){opt.pv=d.pv;save();renderSub();renderPvp();scrollTo(0,0)}
+ else if(d.plg){opt.pl=d.plg;if(d.go)opt.pv=d.go;save();renderSub();renderPvp();scrollTo(0,0)}
+ else if(d.pmon){pvpSheet(d.pk,d.pmon)}
  else if(d.fv){opt.fv=d.fv;save();renderSub();renderField();scrollTo(0,0)}
  else if(d.egg){opt.egg=d.egg;save();renderField()}
  else if(d.rk){rocketSheet(D.rocket[+d.rk])}
@@ -687,7 +762,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contain
 addEventListener('hashchange',route);route();
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;
  $('upd').textContent='Updated '+new Date(d.updated).toLocaleString(undefined,{timeZone:MYT,day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+' MYT';
- renderSub();renderNews();renderRaids();renderTypes();renderShop();renderField();setWxBtn();
+ renderSub();renderNews();renderRaids();renderTypes();renderShop();renderField();renderPvp();setWxBtn();
 }).catch(e=>{$('upd').textContent='Could not load data';console.error(e)});
 setInterval(()=>{if(D&&tab==='news'&&!$('sheet').classList.contains('on'))renderNews()},60000);
 }
