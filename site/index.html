@@ -81,6 +81,14 @@ nav.tabs a[aria-current]{color:var(--brand)}
 .tile .hc{margin-top:1px}.tile .hc span{color:var(--ink);font-weight:700}
 .rw{display:flex!important;align-items:center;gap:2px;margin-top:2px}.tile small .bd{margin:2px}
 .tile .when{color:var(--brand);font-weight:700}
+.rkr{display:block;width:100%;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.rkr:last-child{border-bottom:0}.rkr:hover{background:var(--soft)}
+.rkh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.rkg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.rkc{border-radius:10px;padding:5px 4px;text-align:center;background:color-mix(in srgb,var(--g) 15%,var(--card));border:1px solid color-mix(in srgb,var(--g) 35%,transparent)}
+.rkc small{display:block;font-size:11px;color:var(--mute);line-height:1.3}
+.rkc b{display:block;font-size:16px;font-weight:800;line-height:1.25}
+.rkc em{display:block;font-style:normal;font-size:11px;font-weight:700;color:color-mix(in srgb,var(--g) 65%,var(--ink))}
 .typesel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:10px}
 .typesel button{border-radius:10px;color:#fff;font-weight:700;font-size:11px;padding:6px 2px;min-height:36px;display:flex;flex-direction:column;align-items:center;gap:2px;text-transform:capitalize;text-shadow:0 1px 2px #0006}
 .typesel button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
@@ -297,9 +305,9 @@ function renderSub(){
  }else if(tab==='field'){
   h=[['research','Field Research'],['eggs','Eggs'],['rocket','Team Rocket'],['nom','Nominate']].map(([k,l])=>`<button data-fv="${k}" aria-pressed="${opt.fv==k}">${l}</button>`).join('');
  }else if(tab==='raids'){
-  const tiers=['All',...new Set(D.current.map(tierOf))];if(D.upcoming.length)tiers.push('Soon');
+  const tiers=['All','Rank',...new Set(D.current.map(tierOf))];if(D.upcoming.length)tiers.push('Soon');
   if(!tiers.includes(opt.tier))opt.tier='All';
-  h=tiers.map(t=>`<button data-tier="${esc(t)}" aria-pressed="${opt.tier==t}">${t==='Soon'?'Coming soon':esc(t)}</button>`).join('');
+  h=tiers.map(t=>`<button data-tier="${esc(t)}" aria-pressed="${opt.tier==t}">${t==='Soon'?'Coming soon':t==='Rank'?'Rankings':esc(t)}</button>`).join('');
  }
  $('sub').innerHTML=h;$('sub').hidden=!h;
 }
@@ -384,7 +392,25 @@ const bossKey=b=>D.current.includes(b)?'c'+D.current.indexOf(b):'u'+D.upcoming.i
 const bossBy=k=>(k[0]=='c'?D.current:D.upcoming)[+k.slice(1)];
 function tile(b,up){const s=pd(b.when&&b.when.start);
  return `<button class="tile" style="--tc:${TC[b.types[0]]||'var(--brand)'}" data-boss="${bossKey(b)}">${isFav('b:'+b.name)?`<span class="fv">${starSVG(1)}</span>`:''}<span class="tier tc" style="--tierc:${tierC(b)}">${esc(tierOf(b))}</span>${(()=>{const nd=need(b);return nd?`<span class="tier" style="left:auto;right:8px;color:var(--brand)">${nd.short}</span>`:''})()}${b.sp?sprite(b.sp,64):''}<b>${esc(b.name)}${b.shiny||shI(b.sp)?SHI:''}</b><small class="tw">${dots(b.types)}</small><small class="tw"><em>Weak</em>${matchups(b.types).filter(x=>x[0]>1).flatMap(x=>x[1]).slice(0,4).map(t=>ticon(t,16)).join('')}</small>${b.cp?`<small class="hc">Hundo <span>${b.cp.normal.max}</span></small><small class="hc">Boosted <span>${b.cp.boosted.max}</span></small>`:''}${up&&s?`<small class="when">From ${s.toLocaleDateString(undefined,{timeZone:MYT,day:'numeric',month:'short'})}</small>`:''}</button>`}
+/* How the boss itself ranks once you own it */
+const RKL=[['pve','PvE'],['great','Great'],['ultra','Ultra'],['master','Master']];
+const RKG=[['Top','#1f9d55'],['Good','#2f6fdb'],['Okay','#d08700'],['Low','#7a8799']];
+const rkPos=(b,k)=>{const x=b.rk&&(k==='pve'?b.rk.pve:b.rk.pvp[k]);return !x||x.over?null:k==='pve'?x.tr||x.r:x.r||null};
+const rkGrade=(k,n,typed)=>RKG[(k==='pve'&&typed?[10,25,45]:[30,100,250]).filter(c=>n>c).length];
+function rkCells(b){return `<span class="rkg">${RKL.map(([k,l])=>{const n=rkPos(b,k),x=b.rk&&(k==='pve'?b.rk.pve:b.rk.pvp[k]);
+ const g=n?rkGrade(k,n,x.t):['','#7a8799'];
+ return `<span class="rkc" style="--g:${g[1]}"><small>${l}${n&&k==='pve'&&x.t?' '+ticon(x.t,12):''}</small><b>${n?'#'+n:'–'}</b><em>${n?g[0]:x&&x.over?'Over CP':'Unranked'}</em></span>`}).join('')}</span>`}
+function rankList(){const by=RKL.some(x=>x[0]===opt.rs)?opt.rs:'pve';
+ const rows=[...D.current].sort((a,b)=>(rkPos(a,by)||1e9)-(rkPos(b,by)||1e9));
+ return `<div class="opts sx">Sort by${RKL.map(([k,l])=>`<button data-rsort="${k}" aria-pressed="${by===k}">${l}</button>`).join('')}</div>
+ <div class="lbl"><span>How each raid boss ranks</span><span>tap for details</span></div>
+ <div class="list">${rows.map(b=>`<button class="rkr" data-boss="${bossKey(b)}"><span class="rkh">${b.sp?sprite(b.sp,40):''}<span class="it"><strong>${esc(b.name)}</strong><small>${esc(tierOf(b))} raid</small></span></span>${rkCells(b)}</button>`).join('')}</div>
+ <p class="note">PvE is the position among all attackers of its best type (icon shown), shadows and Megas included, at level 40. Great, Ultra and Master are PvPoke's overall positions. Lower is better. PvE: Top is 1–10, Good to 25, Okay to 45. PvP: Top is 1–30, Good to 100, Okay to 250. "Over CP" means a raid catch is already above that league's limit. A Mega boss's PvP position is for the normal form you catch.</p>`}
+function rankSheet(b){const k=b.rk;if(!k)return '';const p=k.pve,ms=x=>x.ms.map(m=>mv(m,x.e.includes(m))).join(' · ');
+ const line=(l,x,cap)=>`<dt>${l}</dt><dd>${!x?'Not ranked':x.over?`Not usable <span style="color:var(--mute)">· raid catches start at CP ${x.over.toLocaleString()}, limit is ${cap}</span>`:`<b>#${x.r}</b> of ${x.of}${x.sc!=null?` · score ${x.sc}`:''}<br><span style="color:var(--mute)">${ms(x)}</span>`}</dd>`;
+ return `<h3>How this Pokémon ranks once you catch it</h3>${rkCells(b)}<dl class="kv" style="margin-top:8px"><dt>PvE</dt><dd>${p?`${p.t?`<b>#${p.tr}</b> of ${p.tof} ${esc(p.t)} attackers · `:''}${(p.alt||[]).map(([t,n])=>`#${n} ${esc(t)} · `).join('')}#${p.r} of ${p.of} overall<br><span style="color:var(--mute)">${mv(p.f,p.fe)} · ${mv(p.c,p.ce)}</span>`:'Not ranked'}</dd>${line('Great League',k.pvp.great,'1,500')}${line('Ultra League',k.pvp.ultra,'2,500')}${line('Master League',k.pvp.master,'none')}${Object.entries(k.mega||{}).map(([lg,x])=>line(`Mega Edition, ${lg[0].toUpperCase()+lg.slice(1)}`,x)).join('')}</dl>${k.base?`<p class="note">Great, Ultra and Master are for ${esc(k.base)}, the form you catch. The PvE position is for the Mega.</p>`:''}`}
 function renderRaids(){
+ if(opt.tier==='Rank'){$('rbody').innerHTML=rankList();return}
  let h='';
  if(opt.tier==='Soon')h=`<div class="tiles">${D.upcoming.map(b=>tile(b,1)).join('')}</div>`;
  else{
@@ -413,7 +439,7 @@ function bossSheet(k){const b=bossBy(k);if(!b)return;
  kv+=`<dt>Shiny odds</dt><dd>${b.shiny?`<b>${esc(b.odds||'possible')}</b> <span style="color:var(--mute)">· community estimate per encounter</span>`:'Not available'}</dd>`;
  const wk=`<h3>Type matchups · damage your moves deal to this boss</h3><div class="wk">${mu.map(([m,ts])=>`<div class="wr ${m>2?'x2':m>1?'x1':'r'}"><span class="m">×${m>2?'2.56':m>1?'1.6':m>0.5?'0.625':m>0.3?'0.39':'0.244'}<small>${MLBL(m)} · ${pct(m)}</small></span><span class="ts">${ts.map(t=>`<span>${ticon(t,24)}${t}</span>`).join('')}</span></div>`).join('')}</div>`;
  const wxBan=opt.wx&&WX[opt.wx]?`<button class="wxb" data-wxs="1" style="width:100%;text-align:left">${WXI[opt.wx]}<span><b>${esc(WX[opt.wx][0])}</b> weather: counters re-ranked for boosted ${esc(WX[opt.wx][1].replace(/ /g,', '))} moves${wxBoss?'. This boss is weather boosted, so its catch CP uses the boosted numbers.':'.'}</span></button>`:`<button class="wxb" data-wxs="1" style="width:100%;text-align:left">${WXI.none}<span>No weather set. Tap to pick today's weather and re-rank counters.</span></button>`;
- const body=wxBan+wk+`<dl class="kv">${kv}</dl><h3>Best counters</h3><div class="opts">${optsHTML()}</div>
+ const body=wxBan+wk+`<dl class="kv">${kv}</dl>${rankSheet(b)}<h3>Best counters</h3><div class="opts">${optsHTML()}</div>
  <div class="grid3">${rows.slice(0,showN).map((r,i)=>{const s=D.species[r.id];return `<div class="c"><i>${i+1}</i>${badge(s)}${sprite(r.id,56)}<b>${esc(sname(r.id))}${shI(r.id)}</b><small>${ticon(r.ft,12)} ${mv(r.f,r.fe)}<br>${ticon(r.ct,12)} ${mv(r.c,r.ce)}</small><small><b style="display:inline">${r.dps}</b> DPS<br><b style="display:inline">${Math.round(r.tdo)}</b> total</small>${r.ch?`<small class="pp">Charged hit <b>${r.ch}</b><br>Party Power <b>${r.ch*2}</b></small>`:''}<small>${r.wb?' <span class="bd" style="background:#2f80ed;margin:0">Boosted</span>':''}</small></div>`}).join('')||'<p class="empty">Nothing matches these filters.</p>'}</div>
  ${rows.length>6?`<button class="morebtn" data-shown="1">${showN==6?'Show top 12':'Show top 6'}</button>`:''}
  <p class="note">Level 40, best IVs, ranked for damage and staying power against this boss. DPS = damage per second; total = damage dealt before it faints. Charged hit = damage of one charged move on this boss; Party Power doubles your next charged move when you raid in a party. * = legacy move. Close scores are effectively ties.</p>`;
@@ -633,6 +659,7 @@ document.addEventListener('click',e=>{
  else if(d.cat){opt.cat=d.cat;save();renderNews()}
  else if(d.later){later=true;renderNews()}
  else if(d.tier){opt.tier=d.tier;save();renderSub();renderRaids();scrollTo(0,0)}
+ else if(d.rsort){opt.rs=d.rsort;save();renderRaids()}
  else if(d.fav){const k=d.fav;opt.fav=opt.fav||{};if(opt.fav[k])delete opt.fav[k];else opt.fav[k]=1;save();b.setAttribute('aria-pressed',isFav(k));b.innerHTML=starSVG(isFav(k));renderRaids();renderNews()}
  else if(d.wx){opt.wx=d.wx;save();setWxBtn();renderRaids();if(wxBack){const f=wxBack;wxBack=null;f()}else wxSheet()}
  else if(d.wxs){wxBack=sheetFn;wxSheet()}

@@ -4,11 +4,12 @@
 Sources (all free, fetched from raw.githubusercontent.com / github.com):
   - ScrapedDuck (LeekDuck-derived): events.json, raids.json
   - PvPoke gamemaster: species, base stats, typings, movepools
+  - PvPoke overall rankings: PvP position of each raid boss
   - PokeMiners game master: PvE (raid/gym) move power, duration, energy
   - PokeMiners pogo_assets: in-game Pokemon icons
 Optional: news/news.json  (list of {title,url,date?}) for official headlines.
 
-Usage: python3 build.py   (writes site/data.json and site/sprites.webp)
+Usage: python3 build.py   (writes site/data.json, site/*.webp and news/raid_ranks.json)
 """
 import io, json, math, os, re, subprocess, sys, urllib.parse, urllib.request
 from datetime import datetime, timezone
@@ -62,6 +63,7 @@ def eff(mt, dtypes):
 CPM40, BOSS_CPM = 0.7903, 0.79
 STAB = 1.2
 SKIP_MOVES = {"RETURN", "FRUSTRATION"}
+MOVE_ALIAS = {"FUTURE_SIGHT": "FUTURESIGHT"}  # PvPoke id -> game master id
 
 def fetch(url, name, binary=False):
     os.makedirs(CACHE, exist_ok=True)
@@ -115,7 +117,7 @@ def load():
 
 def move(moves, mid, fast):
     m = moves.get(mid + "_FAST") if fast else None
-    m = m or moves.get(mid)
+    m = m or moves.get(mid) or moves.get(MOVE_ALIAS.get(mid))
     if not m:
         return None
     if fast and m["energy"] < 0:
@@ -206,6 +208,87 @@ def rank(atks, bdef, btypes, need_type=None, top=40):
     for r in keep:
         r["score"] = round(100 * r["score"] / mx, 1)
     return keep
+
+# ---------------------------------------------------------------- how each boss itself ranks
+PVP_RANKS = RAW + "pvpoke/pvpoke/master/src/data/rankings/{cup}/overall/rankings-{cp}.json"
+LEAGUES = (("great", 1500), ("ultra", 2500), ("master", 10000))
+
+class BossRanks:
+    """Ranks a raid boss as a Pokemon you own: PvE attacker and PvP per open league.
+
+    PvE uses the same level-40 score as the counters, against a neutral target, among every
+    released form (shadows and megas included). PvP positions are PvPoke's overall rankings.
+    """
+    def __init__(self, atks):
+        neutral_def = (180 + 15) * BOSS_CPM
+        self.overall = self._index(rank(atks, neutral_def, [], top=len(atks)))
+        self.by_type = {t: self._index(rank(atks, neutral_def, [], need_type=t, top=len(atks))) for t in TYPES}
+        self.pvp = {}
+        for cup in ("all", "mega"):
+            for lg, cp in LEAGUES:
+                try:
+                    rows = fetch(PVP_RANKS.format(cup=cup, cp=cp), f"pvp_{cup}_overall_{cp}.json")
+                except Exception as e:
+                    print("PvP rankings unavailable", cup, cp, e, file=sys.stderr)
+                    rows = []
+                self.pvp[cup, lg] = {r["speciesId"]: (i + 1, r) for i, r in enumerate(rows)}
+
+    @staticmethod
+    def _index(rows):
+        return {r["id"]: (i + 1, r) for i, r in enumerate(rows)}
+
+    def pve(self, sid):
+        if sid not in self.overall:
+            return None
+        pos, r = self.overall[sid]
+        out = dict(r=pos, of=len(self.overall), f=r["f"], c=r["c"], ft=r["ft"], ct=r["ct"], fe=r["fe"], ce=r["ce"])
+        ranked = sorted((ix[sid][0], t) for t, ix in self.by_type.items() if sid in ix)
+        if ranked:
+            best = ranked[0]
+            tr = self.by_type[best[1]][sid][1]
+            out.update(t=best[1], tr=best[0], tof=len(self.by_type[best[1]]),
+                       f=tr["f"], c=tr["c"], ft=tr["ft"], ct=tr["ct"], fe=tr["fe"], ce=tr["ce"],
+                       alt=[[t, n] for n, t in ranked[1:3]])
+        return out
+
+    def _league(self, cup, lg, sid, elite):
+        hit = self.pvp[cup, lg].get(sid)
+        if not hit:
+            return None
+        pos, r = hit
+        return dict(r=pos, of=len(self.pvp[cup, lg]), sc=r.get("score"), ms=r.get("moveset") or [],
+                    e=[m for m in r.get("moveset") or [] if m in elite])
+
+    def build(self, p, base, shadow, min_cp):
+        """p: the boss's species, base: the form you catch, min_cp: its lowest unboosted catch CP."""
+        def own(x):
+            sid = x["speciesId"]
+            return sid if not shadow or sid.endswith("_shadow") else sid + "_shadow"
+        out = dict(pve=self.pve(own(p)), pvp={})
+        elite = set(base.get("eliteMoves", []))
+        for lg, cap in LEAGUES:
+            row = self._league("all", lg, own(base), elite) or {}
+            if min_cp > cap:
+                row["over"] = min_cp  # a raid catch is already above this league's CP limit
+            if row:
+                out["pvp"][lg] = row
+        if p is not base:
+            out["base"] = base["speciesName"]
+            me = {lg: self._league("mega", lg, p["speciesId"], elite) for lg, _ in LEAGUES}
+            out["mega"] = {lg: r for lg, r in me.items() if r}
+        return out
+
+def ranks_summary(bosses):
+    """Small file the morning reminder reads: boss name -> ranking positions."""
+    out = {}
+    for b in bosses:
+        rk = b.get("rk")
+        if not rk:
+            continue
+        pve = rk["pve"] or {}
+        out[b["name"]] = dict(pve=pve.get("tr") or pve.get("r"), type=pve.get("t"),
+                              **{lg: "over" if r.get("over") else r.get("r") for lg, r in rk["pvp"].items()})
+    return out
 
 # ---------------------------------------------------------------- name lookup
 class Lookup:
@@ -355,6 +438,7 @@ def main():
     ev, raids, pv, moves, mnames, dmax = load()
     atks = attackers(pv, moves)
     look = Lookup(pv)
+    boss_ranks = BossRanks(atks)
     icon_list = icon_listing()
     need = {}  # speciesId -> icon filename
 
@@ -375,6 +459,7 @@ def main():
         counters = rank(atks, bdef, btypes, top=12) if btypes else []
         for c in counters:
             ref(look.by_id[c["id"]])
+        ranks = None
         if p:
             base = look.by_id.get(re.sub(r"_(mega(_[xy])?|primal)$", "", p["speciesId"]), p)
             bs = base["baseStats"]
@@ -383,6 +468,7 @@ def main():
             calc = dict(normal=dict(min=cpc(10, 0.5974), max=cpc(15, 0.5974)),
                         boosted=dict(min=cpc(10, 0.667934), max=cpc(15, 0.667934)))
             cp = cp or calc
+            ranks = boss_ranks.build(p, base, shadow, cpc(6 if shadow else 10, 0.5974))
         bcp = bhp = None
         if p:
             mg = bool(re.search(r"_(mega(_[xy])?|primal)$", p["speciesId"]))
@@ -396,7 +482,7 @@ def main():
         if shiny:
             odds = "about 1 in 20" if ("5-star" in tl or "5-Star" in tier) else "about 1 in 64"
         return dict(name=name, tier=tier, shadow=shadow, types=btypes, cp=cp, weather=weather or [], odds=odds,
-                    shiny=shiny, when=when, sp=ref(p) if p else None, counters=counters, bcp=bcp, bhp=bhp)
+                    shiny=shiny, when=when, sp=ref(p) if p else None, counters=counters, bcp=bcp, bhp=bhp, rk=ranks)
 
     current = []
     for r in raids:
@@ -636,6 +722,12 @@ def main():
     for b in current + upcoming:
         for c in b["counters"]:
             used |= {c["f"], c["c"]}
+        if b["rk"]:
+            pve = b["rk"]["pve"]
+            if pve:
+                used |= {pve["f"], pve["c"]}
+            for r in [*b["rk"]["pvp"].values(), *b["rk"].get("mega", {}).values()]:
+                used |= set(r.get("ms", []))
     for rows in meta.values():
         for c in rows:
             used |= {c["f"], c["c"]}
@@ -653,6 +745,8 @@ def main():
                 current=current, upcoming=upcoming, meta=meta, events=events, news=news, shop=shop, research=research, eggs=eggs, rocket=rocket, rcounters=rcache, maxmeta=maxmeta, tanks=tanks, search=sidx)
     with open(os.path.join(SITE, "data.json"), "w") as f:
         json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+    with open(os.path.join(ROOT, "news", "raid_ranks.json"), "w") as f:
+        json.dump(ranks_summary(current), f, indent=1, ensure_ascii=False)
     print(f"ok: {len(current)} current bosses, {len(upcoming)} upcoming, {len(events)} events, "
           f"{len(news)} news, {len(species)} sprites")
 

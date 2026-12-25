@@ -4,17 +4,19 @@
   python3 notify.py morning   -> everything starting or ending today, plus raids live now
   python3 notify.py evening   -> only things starting between 5 PM and midnight today
 Prints NOTHING_TODAY when there is nothing worth a notification.
-Data: ScrapedDuck events.json / raids.json (raw.githubusercontent.com).
+Data: ScrapedDuck events.json / raids.json, and the app's own raid_ranks.json, which the
+daily build refreshes (all from raw.githubusercontent.com).
 """
 import json, sys, urllib.request
 from datetime import datetime, timedelta, timezone
 
 TZ = timezone(timedelta(hours=8))
 BASE = "https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/"
+RANKS = "https://raw.githubusercontent.com/nuhihsan/nuh-s-pogo-hub/main/news/raid_ranks.json"
 SKIP = {"season", "go-pass", "research", "timed-research", "choose-your-path"}
 
-def get(name):
-    req = urllib.request.Request(BASE + name, headers={"User-Agent": "pogo-reminder"})
+def get(name, base=BASE):
+    req = urllib.request.Request(base + name, headers={"User-Agent": "pogo-reminder"})
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.load(r)
 
@@ -27,6 +29,24 @@ def parse(s):
 
 def t(d):
     return d.strftime("%-I:%M %p").replace(":00 ", " ")
+
+def boss_line(name, r):
+    """'Lugia: PvE #14 psychic | PvP Great CP too high, Ultra #192, Master #11'"""
+    def pos(v):
+        return "CP too high" if v == "over" else f"#{v}" if v else "unranked"
+    pve = pos(r.get("pve")) + f" {r.get('type') or 'overall'}"
+    pvp = ", ".join(f"{lg.title()} {pos(r.get(lg))}" for lg in ("great", "ultra", "master"))
+    return f"{name}: PvE {pve} | PvP {pvp}"
+
+def raid_lines(names):
+    try:
+        ranks = get("", RANKS)
+    except Exception:
+        ranks = {}
+    known = [n for n in names if n in ranks]
+    if not known:
+        return ["Raids now: " + ", ".join(names)]
+    return ["Raids now, and how each boss ranks:"] + [boss_line(n, ranks[n]) if n in ranks else n for n in names]
 
 def main(mode):
     now = datetime.now(TZ)
@@ -51,7 +71,7 @@ def main(mode):
             raids = get("raids.json")
             top = [r["name"] for r in raids if r["tier"].startswith(("5", "Mega"))]
             if top:
-                out.append("Raids now: " + ", ".join(top[:6]))
+                out += raid_lines(top[:6])
         except Exception:
             pass
     print("\n".join(out) if lines else "NOTHING_TODAY")
