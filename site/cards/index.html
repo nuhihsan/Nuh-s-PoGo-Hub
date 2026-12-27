@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card prices</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src 'self'; font-src 'self'; manifest-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net; media-src 'self' blob: mediastream:; connect-src 'self' https://api.tcgdex.net https://www.pokeinvest.io; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#ffd02e">
+<meta name="apple-mobile-web-app-title" content="Card prices">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141417);--ink:light-dark(#17171b,#f5f3ea);--soft:light-dark(#5a5a63,#b3b0a6);--line:light-dark(#dcdad2,#35353c);--field:light-dark(#ffd02e,#e0ae0c);--on:#17171b;--red:light-dark(#c4161c,#ff7a70);--pane:light-dark(#f6f4ec,#202026)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:12px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Cabin,"Gill Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+button,input,summary{font:inherit;color:inherit}
+button,.btn{min-height:48px;padding:10px 18px;border:0;border-radius:10px;background:var(--on);color:#fff;font-weight:600;cursor:pointer;text-align:center;display:inline-block;line-height:28px;text-decoration:none}
+button.alt,.btn.alt{background:#fff;color:var(--on)}
+button.line,.btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
+a{color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.top{background:var(--field);color:var(--on);padding:14px 0 18px}
+.top h1{font-size:22px;line-height:1.1;font-weight:700}
+.stage{margin-top:12px}
+.card{position:relative;margin:0 auto 14px;width:min(58vw,236px);aspect-ratio:63/88;border-radius:12px;background:#17171b;overflow:hidden;box-shadow:0 10px 24px #0004}
+.live .card{width:min(100%,calc(62svh*63/88))}
+.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card svg{position:absolute;inset:0;width:100%;height:100%}
+.card .note{position:absolute;left:8px;right:8px;bottom:8px;background:#000b;color:#fff;border-radius:8px;padding:6px 10px;font-size:14px;line-height:1.3;text-align:center}
+.beam{position:absolute;left:0;right:0;height:3px;background:#ffd02e;box-shadow:0 0 14px 4px #ffd02e99;animation:beam 1.8s ease-in-out infinite alternate}
+@keyframes beam{from{top:6%}to{top:92%}}
+@media(prefers-reduced-motion:reduce){.beam{animation:none;top:50%}}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.acts button{flex:1 1 40%;padding-inline:8px}.acts .full{flex:1 1 100%}
+form{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+form label{flex:1 1 100%;font-weight:600;font-size:15px;line-height:1.3}
+input[type=search]{min-height:48px;flex:1 1 60%;width:60%;border:0;border-radius:10px;padding:10px 14px;background:#fff;color:#17171b;font-size:17px;-webkit-appearance:none;appearance:none}
+input::placeholder{color:#6d6d75}
+.pick{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+main{padding:20px 0 40px}
+main h2{font-size:21px;line-height:1.2;font-weight:700}
+main h3{font-size:17px;line-height:1.3;font-weight:700}
+section+section{margin-top:28px}
+.msg{background:var(--pane);border-radius:12px;padding:16px;display:grid;gap:12px;margin-bottom:20px}
+.msg p{max-width:62ch}
+.steps{padding-left:20px;display:grid;gap:12px}
+.copy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:6px}
+.copy code{background:var(--bg);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere;font:15px/1.4 ui-monospace,Menlo,monospace}
+.copy button{min-height:44px;padding:8px 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.list{list-style:none;margin-top:10px}
+.list button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;text-align:left;background:transparent;color:var(--ink);border-radius:0;padding:12px 0;font-weight:400;border-top:1px solid var(--line);align-items:baseline;line-height:1.4}
+.list b{font-size:17px;line-height:1.3}.list i{font-style:normal;color:var(--soft);font-size:14px;line-height:1.35}
+.list .p{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.list i.p{font-weight:400}
+.id.pic{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;align-items:start}
+.id img{width:92px;max-height:140px;object-fit:contain;border-radius:8px;background:var(--pane)}
+.id h2{font-size:27px;line-height:1.08}
+.id p{color:var(--soft);margin-top:4px}
+.facts{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;font-size:15px}
+.facts dt{color:var(--soft);display:inline}.facts dd{display:inline;font-weight:600}
+.facts div{white-space:normal}
+.raw{background:var(--field);color:var(--on);border-radius:14px;padding:16px 18px;margin-top:18px}
+.raw strong{display:block;font-size:46px;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums}
+.raw .m{font-size:15px;line-height:1.4}
+.cond{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px 16px;margin-top:14px;border-top:1.5px solid #17171b40;padding-top:12px}
+.cond b{display:block;font-size:19px;line-height:1.2;font-variant-numeric:tabular-nums}.cond span{font-size:14px;line-height:1.3;display:block}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:2px 12px;align-items:center;padding:12px 0;min-height:48px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--soft);border-bottom:2.5px solid var(--soft);transform:rotate(45deg) translate(-2px,-2px);grid-column:3;grid-row:1}
+details[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+summary b{font-size:18px}
+summary .p{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+summary small{display:block;font-size:14px;color:var(--soft);line-height:1.35;font-weight:400}
+.none{color:var(--soft);font-size:15px;padding:12px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:14px}
+.none b{color:var(--ink);font-size:18px;line-height:1.3}
+.g{list-style:none;padding:0 0 10px}
+.g li{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;align-items:baseline;border-top:1px dashed var(--line)}
+.g .p{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.g small{font-size:14px;color:var(--soft);line-height:1.35}
+.one{color:var(--red)}
+.src{font-size:15px;color:var(--soft);display:grid;gap:8px;max-width:64ch}
+.src a{color:var(--ink);font-weight:600}
+.busy{display:flex;gap:12px;align-items:center;margin-bottom:20px;font-weight:600}
+.busy::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--red);animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.busy::before{animation-duration:4s}}
+@media(min-width:640px){.stage:not(.live){display:flex;align-items:center;gap:28px}.stage:not(.live) .card{width:210px;flex:none;margin:0}.stage:not(.live) .side{margin:0;flex:1}}
+.side{max-width:440px;margin:0 auto}
+
+main button:not(.line):not(.list button),main .btn:not(.line){background:light-dark(#17171b,#e0ae0c);color:light-dark(#fff,#17171b)}
+@font-face{font-family:Cabin;font-weight:400 700;font-display:swap;src:url(cabin.woff2) format("woff2")}
+.top{padding-top:calc(14px + env(safe-area-inset-top))}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar button{min-height:44px;padding:6px 12px;background:transparent;color:var(--on);text-decoration:underline;text-underline-offset:3px}
+.guide{position:absolute;left:3%;right:3%;bottom:2.5%;height:16%;border:2.5px solid #ffd02e;border-radius:8px;box-shadow:0 0 0 1px #0008}
+.live .card .note{bottom:auto;top:8px}
+.list.pics button{grid-template-columns:46px minmax(0,1fr);gap:2px 12px;align-items:center}
+.list.pics .im{grid-row:1/4;width:46px;height:64px;border-radius:4px;background:var(--pane);object-fit:cover;display:block}
+.key{display:grid;gap:10px}
+.key input{min-height:48px;width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg);color:var(--ink);font-size:17px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 16px;margin-top:10px}
+.box{background:var(--pane);border-radius:14px;padding:14px 16px;margin-top:14px}
+.box b{font-size:22px;font-variant-numeric:tabular-nums;display:block;line-height:1.2}.box span{font-size:14px;color:var(--soft);line-height:1.35;display:block}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="bar"><h1>Card prices</h1><button type="button" id="gear">Price key</button></div>
+  <div class="stage" id="stage">
+    <div class="card" id="card">
+      <svg id="idle" viewBox="0 0 63 88" aria-hidden="true"><rect width="63" height="88" fill="#17171b"/><rect x="3" y="3" width="57" height="82" rx="2" fill="#ffe58a"/><rect x="6.5" y="11" width="50" height="33" fill="#2c6fb3"/><path d="M6.5 36 18 25l9 9 10-13 19.500 17v6h-50z" fill="#f4f1e4"/><circle cx="47" cy="18" r="4" fill="#ffd02e"/><g fill="#17171b"><rect x="6.500" y="5.500" width="24" height="3" rx="1"/><circle cx="54" cy="7" r="2"/><rect x="6.500" y="49" width="50" height="1.600" rx=".8" opacity=".35"/><rect x="6.500" y="53" width="42" height="1.600" rx=".8" opacity=".35"/><rect x="6.500" y="60" width="50" height="1.600" rx=".8" opacity=".35"/><rect x="6.500" y="64" width="33" height="1.600" rx=".8" opacity=".35"/></g><rect x="5" y="74.500" width="22" height="8" rx="2" fill="#fff" stroke="#c4161c" stroke-width="1.200"/><text x="16" y="80.300" font-family="Cabin,sans-serif" font-weight="700" font-size="5" text-anchor="middle" fill="#17171b">215/203</text></svg>
+      <video id="video" playsinline muted autoplay hidden></video>
+      <div class="guide" id="beam" hidden></div>
+      <p class="note" id="camnote" role="status" hidden></p>
+    </div>
+    <div class="side">
+      <div class="acts" id="acts">
+        <button type="button" class="full" id="scan">Scan with camera</button>
+        <button type="button" class="alt" id="shot">Choose screenshot</button>
+        <button type="button" class="alt" id="photo">Take a photo</button>
+      </div>
+      <div class="acts" id="liveacts" hidden>
+        <button type="button" id="snap">Scan now</button>
+        <button type="button" class="alt" id="stop">Close camera</button>
+      </div>
+      <form id="find" role="search">
+        <label for="q">Or type the number at the bottom of the card</label>
+        <input id="q" type="search" placeholder="215/203 or umbreon 215" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <button>Find</button>
+      </form>
+    </div>
+  </div>
+  <input class="pick" id="fshot" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+  <input class="pick" id="fphoto" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+</div></header>
+<main><div class="wrap">
+  <p class="busy" id="busy" role="status" hidden></p>
+  <div id="note"></div>
+  <section id="keybox" hidden></section>
+  <div id="out"></div>
+  <section id="hello" class="src" hidden><p>Find a card to see what it sells for. Raw prices work straight away. Graded prices need your own free key.</p></section>
+  <section id="recent" hidden><h2>Looked up before</h2><ul class="list" id="rlist"></ul></section>
+</div></main>
+<script>
+{
+/* ---------- settings ---------- */
+const TCG = 'https://api.tcgdex.net/v2/', PI = 'https://www.pokeinvest.io', HOUR = 36e5;
+const GRADERS = [['PSA','PSA'],['BGS','Beckett (BGS)'],['CGC','CGC'],['TAG','TAG'],['PGC','PGC'],['SGC','SGC'],['ACE','ACE']];
+/* Japanese set code -> English set name, as PokeInvest spells it. */
+const JP = {SV1S:['78','Scarlet Ex'],SV1V:['78','Violet Ex'],SV1A:['73','Triplet Beat'],SV2P:['71','Snow Hazard'],SV2D:['71','Clay Burst'],SV2A:['165','Scarlet & Violet 151'],SV3:['108','Ruler of the Black Flame'],SV3A:['62','Raging Surf'],SV4K:['66','Ancient Roar'],SV4M:['66','Future Flash'],SV4A:['190','Shiny Treasure ex'],SV5K:['71','Wild Force'],SV5M:['71','Cyber Judge'],SV5A:['66','Crimson Haze'],SV6:['101','Mask of Change'],SV6A:['64','Night Wanderer'],SV7:['102','Stellar Miracle'],SV7A:['64','Paradise Dragona'],SV8:['106','Super Electric Breaker'],SV8A:['187','Terastal Festival'],SV9:['100','Battle Partners'],SV9A:['63','Heat Wave Arena'],SV10:['98','Glory of Team Rocket'],SV11B:['86','Black Bolt'],SV11W:['86','White Flare'],M1L:['63','Mega Brave'],M1S:['63','Mega Symphonia'],M2:['80','Inferno X'],M2A:['193','Mega Dream ex'],M3:['80','Nihil Zero'],M4:['83','Ninja Spinner'],M5:['81','Abyss Eye'],S4A:['190','Shiny Star V'],S6A:['69','Eevee Heroes'],S8A:['28','25th Anniversary Collection'],S8B:['184','VMAX Climax'],S9:['100','Star Birth'],S10A:['71','Dark Phantasma'],S10B:['71','Go'],S11A:['68','Incandescent Arcana'],S12A:['172','VSTAR Universe'],SM9:['95','Tag Bolt'],SM11B:['49','Dream League'],SM12A:['173','Tag All Stars']};
+for (const [k, v] of Object.entries({SM1S:'Collection Sun',SM1M:'Collection Moon',SM2K:'Islands Await You',SM2L:'Alolan Moonlight',SM3N:'Darkness that Consumes Light','SM3+':'Shining Legends',SM4S:'Awakened Heroes',SM4A:'Ultradimensional Beasts','SM4+':'GX Battle Boost',SM5S:'Ultra Sun',SM5M:'Ultra Moon',SM6:'Forbidden Light',SM6A:'Dragon Storm',SM7:'Sky-Splitting Charisma',SM8:'Super-Burst Impact',SM8B:'GX Ultra Shiny',SM9B:'Full Metal Wall',SM10:'Double Blaze',SM10A:'GG End',SM10B:'Sky Legend',SM11:'Miracle Twins',SM11A:'Remix Bout',SM12:'Alter Genesis',S1W:'Sword',S1H:'Shield',S1A:'VMAX Rising',S2A:'Explosive Walker',S3:'Infinity Zone',S3A:'Legendary Heartbeat',S4:'Amazing Volt Tackle',S5I:'Single Strike Master',S5R:'Rapid Strike Master',S6H:'Silver Lance',S6K:'Jet-Black Spirit',S7D:'Skyscraping Perfection',S7R:'Blue Sky Stream',S8:'Fusion Arts',S9A:'Battle Region',S10D:'Time Gazer',S10P:'Space Juggler',S11:'Lost Abyss',S12:'Paradigm Trigger',PMCG1:'Expansion Pack',PMCG2:'Jungle',PMCG4:'Rocket Gang',NEO1:'Gold, Silver, New World',NEO2:'Crossing the Ruins',NEO3:'Awakening Legends',NEO4:'Darkness, and to Light',XY2:'Wild Blaze',XY3:'Rising Fist',XY4:'Phantom Gate',XY6:'Emerald Break',XY7:'Bandit Ring',XY9:'Rage of the Broken Heavens',XY10:'Awakening Psychic King',CP1:'Double Crisis',CP2:'Legendary Shine Collection',CP4:'Premium Champion Pack',CP6:'20th Anniversary','SV-P':'Promo','S-P':'Promo','SM-P':'Promo','M-P':'Promo'})) JP[k] ||= ['', v];
+/* Letters printed beside the number on newer English cards. */
+const EN = {SVI:'Scarlet & Violet',PAL:'Paldea Evolved',OBF:'Obsidian Flames',MEW:'Scarlet & Violet 151',PAR:'Paradox Rift',PAF:'Paldean Fates',TEF:'Temporal Forces',TWM:'Twilight Masquerade',SFA:'Shrouded Fable',SCR:'Stellar Crown',SSP:'Surging Sparks',PRE:'Prismatic Evolutions',JTG:'Journey Together',DRI:'Destined Rivals',BLK:'Black Bolt',WHT:'White Flare',MEG:'Mega Evolution',PFL:'Phantasmal Flames',ASC:'Ascended Heroes'};
+
+/* ---------- small helpers ---------- */
+const $ = i => document.getElementById(i);
+const el = (tag, props, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props || {})) { if (k === 'on') e.onclick = v; else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v); } e.append(...kids.flat(9).filter(x => x != null && x !== false && x !== '')); return e; };
+const num = v => { const n = typeof v === 'string' ? parseFloat(v.replace(/[^0-9.]/g, '')) : v; return Number.isFinite(n) && n > 0 ? n : null; };
+const cash = (v, c) => v == null ? null : (c === 'EUR' ? '€' : 'US$') + v.toLocaleString('en-US', {minimumFractionDigits: v < 1000 ? 2 : 0, maximumFractionDigits: v < 1000 ? 2 : 0});
+const usd = v => cash(v, 'USD');
+const day = s => { const m = /^(\d{4})[-/](\d\d)[-/](\d\d)/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}) : ''; };
+const stamp = t => new Date(t).toLocaleString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit'});
+const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[’'`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const same = (a, b) => { const A = new Set(fold(a).split(' ')), B = new Set(fold(b).split(' ')); let n = 0; A.forEach(w => B.has(w) && n++); return n / Math.max(A.size, B.size); };
+const cleanNum = s => { s = String(s ?? '').toUpperCase().replace(/[#\s]/g, '').split('/')[0]; const m = /^([A-Z]*)0*(\d+)([A-Z]?)$/.exec(s); return m ? m[1] + m[2] + m[3] : s; };
+const LANG = {en: 'English', ja: 'Japanese', zh: 'Chinese', ko: 'Korean'};
+const jpName = id => { const k = String(id).toUpperCase(); return (JP[k] || JP[k.replace(/P$/, '+')])?.[1] || ''; };
+const store = {get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }};
+const kept = async (k, ms, get) => { const h = store.get(k); if (h && Date.now() - h.at < ms) return h; const v = {at: Date.now(), v: await get()}; store.set(k, v); return v; };
+
+/* ---------- TCGdex: open card list, no key ---------- */
+async function tcg(path) {
+  let r; try { r = await fetch(TCG + path, {credentials: 'omit'}); } catch { throw {code: 'offline'}; }
+  if (r.status === 404) return null; if (!r.ok) throw {code: 'down', who: 'TCGdex'};
+  return r.json();
+}
+/* Digital-only cards from the phone game share these numbers, so leave them out. */
+const pocket = (id, lang) => lang === 'en' ? /^(?:[A-C]\d|P-)/.test(id) : /^CS/.test(id);
+async function sets(lang) { return (await kept('sets-' + lang, 72 * HOUR, async () => ((await tcg(lang + '/sets')) || []).filter(s => s?.id && !pocket(s.id, lang)).map(s => ({id: s.id, name: s.name, n: +s.cardCount?.official || 0, t: +s.cardCount?.total || 0})))).v.map(s => ({...s, lang})); }
+const allSets = async () => { const r = await Promise.allSettled([sets('en'), sets('ja')]); if (r.every(x => x.status === 'rejected')) throw r[0].reason; return r.flatMap(x => x.value || []); };
+let NAMES = null; const names = async () => NAMES ||= await fetch('names.json').then(r => r.json()).catch(() => []);
+const setTitle = (id, name, lang) => lang === 'ja' ? 'Japanese ' + (jpName(id) || name || id) : name === '151' ? 'Scarlet & Violet 151' : name;
+/* Japanese cards come with Japanese names, so add the English Pokémon name and the suffix that is printed in Latin letters. */
+function shape(c, lang) {
+  const latin = /[A-Za-z]/.test(c.name.replace(/\b(?:ex|EX|GX|V|VMAX|VSTAR)\b/g, '')) && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(c.name);
+  let name = c.name;
+  if (lang === 'ja' && !latin && c.dexId?.length && NAMES?.length) { const suf = (/(VSTAR|VMAX|GX|EX|ex|V)$/.exec(c.name) || [''])[0]; name = c.dexId.map(d => NAMES[d - 1]).filter(Boolean).join(' & ') + (suf ? ' ' + suf : '') || c.name; }
+  const tp = c.pricing?.tcgplayer || {}, cm = c.pricing?.cardmarket || null, kinds = Object.entries(tp).filter(([, v]) => v && typeof v === 'object' && v.productId);
+  const dt = (c.variants_detailed || []).map(v => v.thirdParty?.tcgplayer).find(Boolean);
+  return {id: lang + ':' + c.id, lang, name, own: name !== c.name ? c.name : '', number: String(c.localId), setId: c.set?.id || '', set: setTitle(c.set?.id, c.set?.name, lang), of: +c.set?.cardCount?.official || 0, image: c.image || '', rarity: c.rarity && c.rarity !== 'None' ? c.rarity : '', hp: c.hp || '', artist: c.illustrator || '', product: String(kinds[0]?.[1].productId || dt || ''),
+    market: kinds.map(([k, v]) => ({kind: {holofoil: 'Holo', normal: 'Normal', reverse: 'Reverse holo', 'reverse-holofoil': 'Reverse holo'}[k] || k.replace(/-/g, ' '), price: num(v.marketPrice) ?? num(v.midPrice), low: num(v.lowPrice)})).filter(x => x.price), marketAt: tp.updated || '',
+    euro: cm ? {avg: num(cm.avg30) ?? num(cm['avg30-holo']) ?? num(cm.avg), trend: num(cm.trend) ?? num(cm['trend-holo']), low: num(cm.low), at: cm.updated || ''} : null};
+}
+async function card(lang, setId, n) { const c = await tcg(lang + '/sets/' + encodeURIComponent(setId) + '/' + encodeURIComponent(n)); if (lang === 'ja') await names(); return c?.id ? shape(c, lang) : null; }
+async function cardById(lang, id) { const c = await tcg(lang + '/cards/' + encodeURIComponent(id)); if (lang === 'ja') await names(); return c?.id ? shape(c, lang) : null; }
+
+/* ---------- what the person typed ---------- */
+function parseQuery(raw) {
+  let s = raw.trim(), r = {raw: s, number: '', total: '', code: '', lang: '', name: '', promo: ''};
+  if (/\b(?:jp|jpn|japan(?:ese)?)\b/i.test(s)) { r.lang = 'ja'; s = s.replace(/\b(?:jp|jpn|japan(?:ese)?)\b/gi, ' '); }
+  if (/\benglish\b/i.test(s)) { r.lang = 'en'; s = s.replace(/\benglish\b/gi, ' '); }
+  let m = /([A-Za-z]{0,4}\d{1,4}[A-Za-z]?)\s*\/\s*((?:SV|SM|S|M)-P\b|[A-Za-z]{0,3}\d{1,4})/i.exec(s);
+  if (m) { r.number = cleanNum(m[1]); if (/-P$/i.test(m[2])) { r.code = m[2].toUpperCase(); r.lang = 'ja'; } else r.total = m[2].toUpperCase().replace(/^0+(?=\d)/, ''); s = s.replace(m[0], ' '); }
+  s = s.replace(/\b(?:SV-?P|SV\d{1,2}[A-Z]?|S\d{1,2}[A-Z]?|SM\d{1,2}[A-Z]?\+?|M\d[A-Z]?)\b/gi, t => { if (!JP[t.toUpperCase()] || /^SVP$/i.test(t)) return t; r.code = t.toUpperCase(); r.lang = 'ja'; return ' '; });
+  s = s.replace(/\b[A-Z]{3}\b/g, t => { if (!EN[t]) return t; r.code = t; r.lang = 'en'; return ' '; }).replace(/\bEN\b/g, ' ');
+  if (!r.number) {
+    m = /\b(SWSH|SVP|SM|XY|BW|MEP)\s*0*(\d{1,3})\b/i.exec(s);
+    if (m) { const p = m[1].toUpperCase(); r.promo = {SWSH: 'swshp-SWSH' + m[2].padStart(3, '0'), SVP: 'svp-' + m[2].padStart(3, '0'), SM: 'smp-SM' + m[2].padStart(2, '0'), XY: 'xyp-XY' + m[2].padStart(2, '0'), BW: 'bwp-BW' + m[2].padStart(2, '0'), MEP: 'mep-' + m[2].padStart(3, '0')}[p]; r.number = p + m[2]; s = s.replace(m[0], ' '); }
+    else { const all = [...s.matchAll(/(?:^|\s)#?((?:TG|GG|SV|RC|H|SL)?\d{1,3})(?=\s|$)/gi)]; if (all.length) { const t = all[all.length - 1]; r.number = cleanNum(t[1]); s = s.slice(0, t.index) + ' ' + s.slice(t.index + t[0].length); } }
+  }
+  r.name = s.replace(/[#/]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return r;
+}
+const brief = (c, lang, S) => { const id = c.id.slice(0, c.id.lastIndexOf('-')), st = S.find(x => x.lang === lang && x.id === id); return {id: lang + ':' + c.id, lang, name: c.name, number: String(c.localId), setId: id, set: setTitle(id, st?.name || id, lang), of: st?.n || 0, image: c.image || '', part: true}; };
+async function byList(lang, q, S) { const rows = (await tcg(lang + '/cards?' + new URLSearchParams(q))) || []; return rows.filter(c => c?.id && S.some(s => s.lang === lang && c.id.startsWith(s.id + '-'))).map(c => brief(c, lang, S)); }
+async function findTyped(p) {
+  const S = await allSets(), langs = p.lang ? [p.lang] : ['en', 'ja'];
+  if (p.promo) { const c = await cardById('en', p.promo); if (c) return [c]; }
+  const nameOk = c => !p.name || same(c.name, p.name) >= .3 || fold(c.name).includes(fold(p.name));
+  if (p.number && (p.code || /^\d+$/.test(p.total))) {
+    let pool = p.code ? S.filter(s => EN[p.code] ? s.lang === 'en' && (same(s.name, EN[p.code]) === 1 || (p.code === 'MEW' && s.name === '151')) : s.lang === 'ja' && s.id.toUpperCase() === p.code) : S.filter(s => langs.includes(s.lang) && String(s.n) === p.total);
+    const got = (await Promise.all(pool.slice(0, 14).map(s => card(s.lang, s.id, p.number).catch(e => { if (e.code === 'offline') throw e; return null; })))).filter(Boolean);
+    const named = got.filter(nameOk); if (named.length || got.length) return named.length ? named : got;
+  }
+  if (p.number) {
+    const raw = /^[A-Z]/.test(p.number) ? [p.number.replace(/(\D+)(\d+)/, (a, b, n) => b + n.padStart(2, '0'))] : [...new Set([p.number, p.number.padStart(3, '0')])];
+    const q = p.name ? {name: p.name} : {}, rs = await Promise.allSettled(langs.flatMap(l => l === 'ja' && p.name && !/[^\x00-\x7f]/.test(p.name) ? [] : raw.map(n => byList(l, {...q, localId: n}, S))));
+    if (rs.length && rs.every(x => x.status === 'rejected')) throw rs[0].reason;
+    const seen = new Map(); rs.flatMap(x => x.value || []).filter(c => cleanNum(c.number) === p.number && nameOk(c)).forEach(c => seen.set(c.id, c)); return [...seen.values()];
+  }
+  if (p.name) { const l = /[\u3040-\u30ff\u4e00-\u9fff]/.test(p.name) ? 'ja' : 'en'; return byList(l, {name: p.name}, S); }
+  return [];
+}
+
+/* ---------- PokeInvest: sold prices, with the person's own key ---------- */
+const key = () => store.get('pi-key') || '';
+async function pi(path, init = {}) {
+  if (!key()) throw {code: 'nokey'};
+  let r; try { r = await fetch(PI + path, {...init, credentials: 'omit', headers: {...init.headers, 'X-API-Key': key()}}); } catch { throw {code: 'offline'}; }
+  const j = await r.json().catch(() => null);
+  if (r.ok) return j;
+  throw {code: {401: 'badkey', 403: 'badkey', 404: 'nocard', 429: 'limit', 503: 'busy'}[r.status] || 'down', who: 'PokeInvest'};
+}
+const line = o => { const v = num(o?.median_usd ?? o?.price_usd); return v == null ? null : {price: v, sales: num(o.sales), days: num(o.window_days), low: num(o.low_usd), high: num(o.high_usd), last: o.newest_sale?.date || o.newest_sale_date || '', single: o.basis === 'last'}; };
+function readPrices(p, at) {
+  if (!p || !Array.isArray(p.graded)) return null; const by = {};
+  p.graded.forEach(g => { const l = line(g); if (l && g.grader) (by[String(g.grader).toUpperCase()] ||= []).push({...l, grade: String(g.grade)}); });
+  const gv = g => (parseFloat((/[\d.]+/.exec(g) || [0])[0]) || 0) + (/black|pristine|perfect/i.test(g) ? .4 : 0);
+  Object.values(by).forEach(a => a.sort((x, y) => gv(y.grade) - gv(x.grade)));
+  const c = p.ungraded?.by_condition || {};
+  return {id: p.pokeinvest_id || '', name: String(p.name || '').replace(/\s*#\S+\s*$/, ''), number: (/#(\S+)\s*$/.exec(p.name || '') || [])[1] || '', set: String(p.set_name || '').replace(/^Pokemon /, ''), url: p.page_url || '', raw: line(p.ungraded), cond: [['near_mint', 'Near Mint'], ['lightly_played', 'Lightly Played'], ['moderately_played', 'Moderately Played'], ['heavily_played', 'Heavily Played']].map(([k, n]) => [n, line(c[k])]).filter(x => x[1]), by, pop: p.population || null, at};
+}
+const slug = s => 'japanese-' + fold(s).replace(/ /g, '-');
+/* A Japanese card has no shared product number. Match it by its picture first, then by its number in the set's own list. */
+async function findPi(c) {
+  if (c.pi) return c.pi;
+  if (c.product) return c.product;
+  const ids = store.get('pi-ids') || {}; if (ids[c.id]) return ids[c.id];
+  const good = id => { ids[c.id] = id; store.set('pi-ids', ids); return id; }, name = c.lang === 'ja' ? jpName(c.setId) : c.set;
+  if (c.image) { const r = await pi('/api/identify', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url: c.image + '/high.png'})}).catch(e => { if (['badkey', 'limit', 'offline'].includes(e.code)) throw e; return null; }); const hit = seenBy(r).find(x => cleanNum(x.number) === cleanNum(c.number) && x.lang === c.lang && (!name || same(x.set, setTitle(c.setId, name, c.lang)) >= .5)); if (hit) return good(hit.pi); }
+  if (c.lang !== 'ja' || !name || name === 'Promo') throw {code: 'nomatch'};
+  const s = slug(name), list = (await kept('pi-set-' + s, 24 * 60 * HOUR, async () => ((await pi('/api/set-prices/' + s))?.cards || []).map(x => [x.pokeinvest_id, String(x.number ?? (/#(\S+)\s*$/.exec(x.name || '') || [])[1] ?? ''), String(x.name || '')]))).v;
+  const hits = list.filter(x => cleanNum(x[1]) === cleanNum(c.number)); const plain = hits.filter(x => !/\[/.test(x[2])); const h = plain.length === 1 ? plain[0] : hits.length === 1 ? hits[0] : hits.sort((a, b) => same(b[2], c.name) - same(a[2], c.name))[0];
+  if (!h) throw {code: 'nomatch'}; return good(h[0]);
+}
+const langOf = s => /^japanese\b/i.test(s) ? 'ja' : /^chinese\b/i.test(s) ? 'zh' : /^korean\b/i.test(s) ? 'ko' : 'en';
+function seenBy(r) { const m = new Map(); [r?.best, ...(r?.candidates || [])].forEach(o => { if (!o?.id || m.has(o.id)) return; const set = String(o.set || o.set_name || '').replace(/^Pokemon /, ''); m.set(o.id, {id: 'pi:' + o.id, pi: o.id, lang: langOf(set), name: String(o.name || '').replace(/\s*#\S+\s*$/, ''), number: String(o.number ?? (/#(\S+)\s*$/.exec(o.name || '') || [])[1] ?? ''), set, sure: o.confidence || '', raw: num(o.ungraded_usd), psa10: num(o.psa_10_usd), url: o.page_url || ''}); }); return [...m.values()]; }
+/* Add the card list's facts and picture to a card that PokeInvest named. */
+async function enrich(c) {
+  try { const S = await sets(c.lang === 'ja' ? 'ja' : 'en'), bare = c.set.replace(/^Japanese /, ''), s = c.lang === 'ja' ? S.find(x => jpName(x.id) && fold(jpName(x.id)) === fold(bare) && x.id !== 'S-P') : S.find(x => fold(x.name) === fold(bare) || (x.name === '151' && /151$/.test(bare))); if (!s || !['en', 'ja'].includes(c.lang)) return c;
+    const f = await card(s.lang, s.id, c.number.split('/')[0]); return f ? {...f, name: c.name || f.name, pi: c.pi, id: c.id, url: c.url} : c; } catch { return c; }
+}
+
+/* ---------- reading a picture on the phone ---------- */
+let worker = null, jobs = new Map(), jobId = 0;
+function readRows(src, rows) {
+  worker ||= Object.assign(new Worker('reader-worker.js'), {onmessage: e => { jobs.get(e.data.id)?.(e.data); jobs.delete(e.data.id); }, onerror: () => { jobs.forEach(f => f({reads: [], error: 'worker'})); jobs.clear(); }});
+  const d = src.getContext('2d', {willReadFrequently: true}).getImageData(0, 0, src.width, src.height).data, g = new Uint8Array(src.width * src.height); for (let i = 0; i < g.length; i++) g[i] = (d[i * 4] * 3 + d[i * 4 + 1] * 6 + d[i * 4 + 2]) / 10;
+  return new Promise(ok => { const id = ++jobId; jobs.set(id, ok); worker.postMessage({id, grey: g, w: src.width, h: src.height, rows}, [g.buffer]); });
+}
+/* Overlapping strips over the bottom of a card picture, left side first, because that is where most cards carry the number. */
+function bottomRows(w, h, pass) { const out = [], rh = w * [.050, .040, .045][pass % 3], tw = rh * 8, xs = [0, .15 * w, .3 * w, w - tw, w - tw - .15 * w]; for (let y = h * .83 + rh * .15 * (pass % 2); y + rh <= h; y += rh * .42) for (const x of xs) out.push([x, y, tw, rh]); return out; }
+let totals = null;
+/* Only a number that a real set has can count as read. */
+async function plausible(t) {
+  totals ||= await allSets().then(S => S.reduce((m, s) => m.set(s.n, Math.max(m.get(s.n) || 0, s.t, s.n)), new Map())).catch(() => null);
+  if (/-P$|^SWSH|^[A-Z]/.test(t)) return true; const [a, b] = t.split('/').map(Number); if (!a || !b) return false; return totals ? a <= (totals.get(b) || 0) + 3 : a <= b * 1.7;
+}
+let tess = null;
+const pageReader = () => tess ||= (async () => { await new Promise((ok, no) => document.head.append(Object.assign(document.createElement('script'), {src: 'ocr/tesseract.min.js', onload: ok, onerror: no}))); const base = new URL('ocr', location.href).href, w = await Tesseract.createWorker('eng', 1, {workerPath: base + '/worker.min.js', corePath: base, langPath: base, gzip: true, workerBlobURL: false, cacheMethod: 'none'}); await w.setParameters({tessedit_pageseg_mode: '11'}); return w; })().catch(e => { tess = null; throw e; });
+const ctx2 = c => c.getContext('2d', {willReadFrequently: true});
+const crop = (src, x, y, w, h, max, up) => { const k = up ? max / w : Math.min(1, max / Math.max(w, h)), cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k)); const g = ctx2(cv); g.imageSmoothingQuality = 'high'; g.drawImage(src, x, y, w, h, 0, 0, cv.width, cv.height); return cv; };
+const blobOf = (cv, q = .9) => new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no({code: 'image'}), 'image/jpeg', q));
+const LOOKS = /(?:TG|GG|SV)\d{2,3}\s?\/\s?(?:TG|GG|SV)\d{2,3}|\b\d{1,3}\s?\/\s?(?:SV|SM|S|M)-P\b|\b\d{1,3}\s?\/\s?\d{2,3}\b/g;
+const slabIn = t => { const u = t.toUpperCase(), g = /\bPSA\b|GEM\s*MT/.test(u) ? 'PSA' : /BECKETT|\bBGS\b/.test(u) ? 'BGS' : /\bCGC\b/.test(u) ? 'CGC' : /\bTAG\b/.test(u) && !/TAG\s*(TEAM|ALL|BOLT)/.test(u) ? 'TAG' : ''; if (!g) return null; if (/GEM\s*MT/.test(u)) return {grader: 'PSA', grade: '10'}; /* PSA prints GEM MT only on a 10 */ const m = new RegExp((g === 'PSA' ? '(?:GEM\\s*MT|MINT|PSA|NM-MT)' : g === 'BGS' ? '(?:BGS|BECKETT|PRISTINE|GEM MINT)' : g) + '\\s*(10|[1-9](?:\\.5)?)\\b').exec(u.replace(/\s+/g, ' ')); return m ? {grader: g, grade: m[1]} : null; };
+/* A whole picture: the page reader finds typed text, the small one finds the number on the card. */
+async function readPicture(img, W, H, isCard) {
+  const votes = new Map(), vote = (t, n) => { t = t.replace(/\s/g, ''); votes.set(t, (votes.get(t) || 0) + n); }; let text = '';
+  if (isCard) { const c = crop(img, 0, 0, W, H, 1100, true); for (let p = 0; p < 3; p++) (await readRows(c, bottomRows(c.width, c.height, p))).reads.forEach(r => vote(r.text, r.sure)); }
+  if (!isCard || !votes.size) { try { const w = await pageReader(), big = crop(img, 0, 0, W, H, 1600, W < 1600); text = (await w.recognize(big)).data.text; for (const m of text.matchAll(LOOKS)) vote(m[0], 1); } catch {} }
+  const ok = []; for (const [t, n] of [...votes].sort((a, b) => b[1] - a[1])) if (n > .55 && await plausible(t)) ok.push(t);
+  return {found: ok, text, slab: slabIn(text), lang: /\bJPN?\b|JAPANESE/i.test(text) ? 'ja' : ''};
+}
+
+/* ---------- showing things ---------- */
+let view = 'home', turn = 0;
+const clear = () => { turn++; $('out').replaceChildren(); $('note').replaceChildren(); $('recent').hidden = $('hello').hidden = $('keybox').hidden = true; };
+const busy = t => { $('busy').textContent = t; $('busy').hidden = !t; };
+const toOut = () => ($('busy').hidden ? $('note').firstChild ? $('note') : $('out') : $('busy')).scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
+function say(title, text, ...more) { $('note').replaceChildren(el('div', {className: 'msg'}, el('h2', null, title), text && el('p', null, text), ...more)); recents(); toOut(); }
+const pic = c => c.image ? el('img', {className: 'im', src: c.image + '/low.png', alt: '', loading: 'lazy'}) : el('span', {className: 'im'});
+const bits = c => [pic(c), el('b', null, c.name), el('i', null, c.set), el('i', null, 'No. ' + c.number + (c.of && /^\d/.test(c.number) ? '/' + c.of : ''))];
+function pickCard(cards, seen, title) {
+  view = 'pick'; busy('');
+  $('out').replaceChildren(el('section', null, el('h2', null, title), el('ul', {className: 'list pics'}, cards.slice(0, 40).map(c => el('li', null, el('button', {type: 'button', on: () => openCard(c, {seen, others: cards.filter(x => x !== c)})}, bits(c))))), cards.length > 40 && el('p', {className: 'src'}, 'Showing 40 of ' + cards.length + '. Add the Pokémon’s name to narrow it down.')));
+  toOut();
+}
+const searchTerm = c => [c.lang === 'ja' ? 'Japanese' : '', c.name, c.number + (c.of && /^\d+$/.test(c.number) ? '/' + c.of : ''), c.of ? '' : c.set].filter(Boolean).join(' ').replace(/\[|\]/g, '');
+const ebay = (c, more) => 'https://www.ebay.com/sch/i.html?LH_Sold=1&LH_Complete=1&_nkw=' + encodeURIComponent(searchTerm(c) + (more ? ' ' + more : ''));
+const out = (t, u) => el('a', {className: 'btn line', href: u, target: '_blank', rel: 'noopener noreferrer'}, t);
+const links = (c, url) => el('div', {className: 'row'}, /^https:\/\/www\.pokeinvest\.io\//.test(url || '') && out('PokeInvest page', url), out('eBay sold listings', ebay(c)), out('PriceCharting', 'https://www.pricecharting.com/search-products?type=prices&q=' + encodeURIComponent([c.name, c.number, c.set].join(' '))));
+const howMany = l => l.single ? 'one recent sale, not an average' + (l.last ? ', ' + day(l.last) : '') : [l.sales && l.sales + (l.sales === 1 ? ' sale' : ' sales') + (l.days ? ' in ' + l.days + ' days' : ''), l.last && 'newest ' + day(l.last)].filter(Boolean).join(', ');
+function header(c, seen) {
+  const src = c.image ? c.image + '/low.png' : seen?.thumb, slab = seen?.slab ? seen.slab.grader + ' ' + seen.slab.grade : '';
+  const facts = [['Language', LANG[c.lang]], ['Rarity', c.rarity], ['HP', c.hp], ['Artist', c.artist], ['Slab in picture', slab]].filter(f => f[1]);
+  return el('div', {className: src ? 'id pic' : 'id'}, src && el('img', {src, alt: c.image ? c.name : 'Your picture of the card'}), el('div', null, el('h2', null, c.name), c.own && el('p', {lang: 'ja'}, c.own), el('p', null, [c.set, 'No. ' + c.number + (c.of && /^\d+$/.test(c.number) ? '/' + c.of : '')].join(' · ')), el('dl', {className: 'facts'}, facts.map(([k, v]) => el('div', null, el('dt', null, k + ' '), el('dd', null, String(v).slice(0, 60)))))));
+}
+async function openCard(c, x = {}) {
+  view = 'card'; clear(); const mine = turn, live = () => mine === turn; busy('Getting prices for ' + c.name); toOut();
+  try {
+    if (c.part) { const [l, id] = [c.lang, c.id.slice(3)]; c = await cardById(l, id) || c; delete c.part; }
+    else if (c.pi && !c.setId) c = await enrich(c);
+    if (!live()) return; remember(c); draw(c, null, x, key() ? 'wait' : 'nokey');
+    if (!key()) return;
+    busy('Getting graded prices');
+    const id = await findPi(c), got = await kept('pi-price-' + id, 6 * HOUR, () => pi('/api/prices/' + encodeURIComponent(id)));
+    if (!live()) return; const p = readPrices(got.v, got.at); draw(c, p, x, p ? '' : 'down'); if (p) remember(c, p);
+  } catch (e) { if (live()) { if ($('out').firstChild) draw(c, null, x, e?.code || 'down'); else trouble(e, () => openCard(c, x)); } } finally { if (live()) busy(''); }
+}
+/* what the open card list knows, with no key */
+function openPrices(c, small) {
+  const e = c.euro, rows = [];
+  c.market?.forEach(m => rows.push([usd(m.price), m.kind + ', TCGplayer market price' + (c.marketAt ? ', ' + day(c.marketAt) : '')]));
+  if (e?.avg) rows.push([cash(e.avg, 'EUR'), 'Cardmarket, average sale over 30 days' + (e.at ? ', ' + day(e.at) : '')]);
+  if (e?.trend && !c.market?.length) rows.push([cash(e.trend, 'EUR'), 'Cardmarket trend price']);
+  if (!rows.length) return small ? null : el('div', {className: 'raw'}, el('h3', null, 'Raw, not graded'), el('p', null, 'The open card list has no raw price for this card.'));
+  if (small) return el('div', {className: 'two'}, rows.map(([v, t]) => el('div', {className: 'box', style: 'margin:0'}, el('b', null, v), el('span', null, t))));
+  const [a, ...more] = rows;
+  return el('div', {className: 'raw'}, el('h3', null, 'Raw, not graded'), el('strong', null, a[0]), el('p', {className: 'm'}, a[1]), more.length ? el('div', {className: 'cond'}, more.map(([v, t]) => el('div', null, el('b', null, v), el('span', null, t)))) : null);
+}
+const WHY = {nokey: ['Graded prices need your free key', 'PokeInvest gives sold prices for PSA, Beckett, CGC, TAG and more. The key is free and takes a minute.'], badkey: ['PokeInvest didn’t accept the key', 'Check that the whole key was pasted.'], limit: ['This month’s free lookups are used up', 'PokeInvest gives 1,000 a month and starts again on the 1st.'], nomatch: ['PokeInvest’s copy of this card wasn’t found', 'Scanning the card with the camera may find it. The links below also work.'], nocard: ['PokeInvest has no prices for this card', 'The links below may have some.'], offline: ['PokeInvest couldn’t be reached', 'Check your connection, then open the card again.'], busy: ['PokeInvest is busy', 'Open the card again in a minute.'], down: ['PokeInvest’s answer couldn’t be read', 'Open the card again later. The links below still work.']};
+function draw(c, p, x, state) {
+  const sg = x.seen?.slab?.grader, keep = state === 'wait' ? 0 : scrollY; let mid;
+  if (p) {
+    const known = GRADERS.concat(Object.keys(p.by).filter(k => !GRADERS.some(g => g[0] === k)).map(k => [k, k])), have = known.filter(g => p.by[g[0]]), miss = known.filter(g => !p.by[g[0]]), openKey = p.by[sg] ? sg : 'PSA';
+    const grader = ([k, label]) => { const a = p.by[k], top = (k === sg && a.find(l => l.grade === x.seen.slab.grade)) || a.find(l => l.grade === '10') || a[0];
+      return el('details', {open: k === openKey}, el('summary', null, el('div', null, el('b', null, label), el('small', null, 'Grade ' + top.grade + ', ' + howMany(top))), el('span', {className: 'p'}, usd(top.price))),
+        el('ul', {className: 'g'}, a.map(l => el('li', null, el('b', null, l.grade), el('small', {className: l.single ? 'one' : ''}, howMany(l) + (l.low && l.high && l.low !== l.high && !l.single ? '. Range ' + usd(l.low) + ' to ' + usd(l.high) : '')), el('span', {className: 'p'}, usd(l.price)))))); };
+    const pop = num(p.pop?.psa_total) ? 'PSA has graded ' + num(p.pop.psa_total).toLocaleString('en-US') + ' copies' + (num(p.pop.psa_10) ? ', and ' + num(p.pop.psa_10).toLocaleString('en-US') + ' of them got a 10' : '') + (p.pop.psa_last_updated ? ' (counted ' + day(p.pop.psa_last_updated) + ').' : '.') : '', op = openPrices(c, true);
+    mid = [el('div', {className: 'raw'}, el('h3', null, 'Raw, not graded'), p.raw ? [el('strong', null, usd(p.raw.price)), el('p', {className: 'm'}, howMany(p.raw))] : el('p', null, 'No raw sale found for this card.'), p.cond.length ? el('div', {className: 'cond'}, p.cond.map(([n, l]) => el('div', null, el('b', null, usd(l.price)), el('span', null, n + (l.sales ? ', ' + l.sales + ' sales' : ''))))) : null),
+      el('h2', {style: 'margin-top:28px'}, 'Graded'), el('p', {className: 'src'}, 'Tap a company to see every grade that has sold.'), el('div', {style: 'margin-top:10px'}, have.map(grader), miss.map(([, l]) => el('div', {className: 'none'}, el('b', null, l), el('span', null, 'No sold price found')))), pop && el('p', {style: 'margin-top:14px'}, pop), op && [el('h3', {style: 'margin-top:24px'}, 'Other raw prices'), op]];
+  } else {
+    const w = WHY[state];
+    mid = [openPrices(c), el('h2', {style: 'margin-top:28px'}, 'Graded'), state === 'wait' ? el('p', {className: 'src'}, 'Checking sold prices…') : [el('div', {className: 'msg', style: 'margin:10px 0 0'}, el('h3', null, w ? w[0] : WHY.down[0]), el('p', null, w ? w[1] : WHY.down[1]), ['nokey', 'badkey'].includes(state) && el('button', {type: 'button', on: () => keyForm(() => openCard(c, x))}, state === 'nokey' ? 'Add my free key' : 'Check my key')), el('p', {style: 'margin:16px 0 8px'}, 'See graded sales on eBay:'), el('div', {className: 'row'}, ['PSA 10', 'PSA 9', 'BGS 9.5', 'CGC 10', 'TAG 10'].map(g => out(g, ebay(c, g))))]];
+  }
+  const others = x.others?.slice(0, 8) || [];
+  $('out').replaceChildren(el('section', null, header(c, x.seen), mid), el('section', {className: 'src'},
+    p && el('p', null, el('a', {href: PI, target: '_blank', rel: 'noopener noreferrer'}, 'Prices by PokeInvest'), ', fetched ' + stamp(p.at) + ', in US dollars. Each is the middle price of completed sales, not an asking price. A grade with no sales isn’t shown.'),
+    (c.market?.length || c.euro?.avg) && el('p', null, (p ? 'Other raw prices' : 'Raw prices') + ' and card details come from ', el('a', {href: 'https://tcgdex.dev', target: '_blank', rel: 'noopener noreferrer'}, 'TCGdex'), '.' + (!c.market?.length ? ' Cardmarket sells mostly in Europe, so its prices are in euros.' : '')), links(c, p?.url || c.url)),
+    others.length ? el('section', null, el('h2', null, 'Not this card?'), el('ul', {className: 'list pics'}, others.map(o => el('li', null, el('button', {type: 'button', on: () => openCard(o, {seen: x.seen, others: [c, ...x.others.filter(z => z !== o)]})}, bits(o)))))) : '');
+  if (state === 'wait' || state === 'nokey') $('out').scrollIntoView({block: 'start'}); else scrollTo(0, keep);
+}
+function trouble(e, again) {
+  const b = again && el('button', {type: 'button', className: 'line', on: again}, 'Try again'), code = e?.code;
+  if (code === 'offline') return say('No connection to the card list', 'Check your internet, then try again.', b);
+  if (code === 'image') return say('That picture couldn’t be used', 'Try a normal photo or a screenshot.');
+  if (WHY[code] && code !== 'down') return say(...WHY[code], ['badkey', 'nokey'].includes(code) ? el('button', {type: 'button', on: () => keyForm()}, 'Check my key') : b);
+  say('That didn’t work', (e?.who || 'The app') + ' had a problem. Try again in a moment.', b);
+}
+
+/* ---------- the key, kept on this phone only ---------- */
+function keyForm(after) {
+  const has = key(), box = $('keybox'), inp = el('input', {type: 'text', id: 'k', value: has, autocomplete: 'off', autocapitalize: 'off', spellcheck: false, placeholder: 'Paste your key'}), note = el('p', {role: 'status', className: 'src'});
+  const save = () => { const v = inp.value.trim(); if (!v) return void (note.textContent = 'Paste the key first.'); if (/\s/.test(v) || v.length < 8) return void (note.textContent = 'That doesn’t look like a whole key.'); if (!store.set('pi-key', v)) return void (note.textContent = 'This browser won’t keep it. Turn off private browsing.'); box.hidden = true; after ? after() : say('Key saved on this phone', 'Look up a card to see its graded prices.'); };
+  box.replaceChildren(el('div', {className: 'msg key'}, el('h2', null, 'Your PokeInvest key'), el('ol', {className: 'steps'}, el('li', null, 'Get the free key at ', el('a', {href: PI + '/data-api/free', target: '_blank', rel: 'noopener noreferrer'}, 'PokeInvest'), '. It comes by email.'), el('li', null, 'Paste it here:')), el('label', {htmlFor: 'k', className: 'pick'}, 'Key'), inp, note,
+    el('div', {className: 'row'}, el('button', {type: 'button', on: save}, 'Save'), el('button', {type: 'button', className: 'line', on: () => { box.hidden = true; }}, 'Close'), has && el('button', {type: 'button', className: 'line', on: () => { localStorage.removeItem('pi-key'); box.hidden = true; say('Key removed', 'Raw prices still work.'); }}, 'Remove key')),
+    el('p', {className: 'src'}, 'The key stays on this phone and is sent only to PokeInvest. With a key, a scan the phone can’t read by itself is sent to PokeInvest as a photo so it can name the card.')));
+  box.hidden = false; box.scrollIntoView({block: 'start'});
+}
+
+/* ---------- cards looked up before, kept on this phone only ---------- */
+const rows = () => (store.get('cards-v2') || []).filter(x => x?.id && x.name);
+function remember(c, p) { const old = rows().find(x => x.id === c.id), r = {...c, market: c.market, best: p ? usd(p.raw?.price) : old?.best || usd(c.market?.[0]?.price) || cash(c.euro?.avg ?? null, 'EUR'), ten: p ? usd(p.by.PSA?.find(x => x.grade === '10')?.price ?? null) : old?.ten || null}; store.set('cards-v2', [r, ...rows().filter(x => x.id !== c.id)].slice(0, 15)); }
+function recents() { const a = rows(); $('recent').hidden = !a.length; $('hello').hidden = !!a.length || !!$('note').firstChild || !!$('out').firstChild; $('rlist').replaceChildren(...a.map(c => el('li', null, el('button', {type: 'button', on: () => openCard({...c, part: !c.pi && c.id.length > 3})}, el('b', null, c.name), el('span', {className: 'p'}, c.best || ''), el('i', null, c.set + ' · No. ' + c.number), el('i', {className: 'p'}, c.ten ? 'PSA 10 ' + c.ten : ''))))); }
+
+/* ---------- camera ---------- */
+let stream = null, tick = 0, prev = null, still = 0, auto = true, reading = false, pass = 0, votes = new Map(), since = 0;
+const camSay = t => { $('camnote').textContent = t; $('camnote').hidden = !t; };
+function closeCam() { clearInterval(tick); stream?.getTracks().forEach(t => t.stop()); stream = null; $('video').srcObject = null; for (const i of ['video', 'beam', 'liveacts']) $(i).hidden = true; $('idle').style.display = ''; $('acts').hidden = false; $('stage').classList.remove('live'); camSay(''); }
+async function openCam() {
+  $('note').replaceChildren();
+  if (!navigator.mediaDevices?.getUserMedia) return noCam();
+  try { stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 3840}, height: {ideal: 2160}}}); } catch (e) { return noCam(e); }
+  $('video').srcObject = stream; for (const i of ['video', 'beam', 'liveacts']) $(i).hidden = false; $('idle').style.display = 'none'; $('acts').hidden = true; $('stage').classList.add('live');
+  scrollTo({top: 0}); $('video').play().catch(() => {});
+  prev = null; still = 0; auto = true; votes = new Map(); pass = 0; since = Date.now(); $('video').style.transform = ''; camSay('Fill the frame with the card'); tick = setInterval(watch, 220); allSets().catch(() => {});
+}
+function noCam(e) { say(e?.name === 'NotFoundError' ? 'No camera found' : 'The camera didn’t open', e?.name === 'NotAllowedError' ? 'The camera isn’t allowed for this app. Allow it in your phone’s settings for Safari, or use Take a photo.' : 'Use Take a photo instead.', el('button', {type: 'button', on: () => $('fphoto').click()}, 'Take a photo')); }
+/* Phones can't focus on a card that fills the view, so a sharp camera shows only its middle. That lets the card stay further away. */
+function frame() { const v = $('video'), W = v.videoWidth, H = v.videoHeight, r = 63 / 88; if (!W) return null; const z = Math.min(W, H) >= 2000 ? 1.8 : Math.min(W, H) >= 1400 ? 1.35 : 1; const w = Math.min(W, H * r) / z, h = w / r; v.style.transform = z > 1 ? 'scale(' + z + ')' : ''; return {v, x: (W - w) / 2, y: (H - h) / 2, w, h}; }
+function watch() {
+  const f = frame(); if (!f || !auto) return;
+  const cv = document.createElement('canvas'); cv.width = 36; cv.height = 50; const g = ctx2(cv); g.drawImage(f.v, f.x, f.y, f.w, f.h, 0, 0, 36, 50);
+  const d = g.getImageData(0, 0, 36, 50).data, a = new Float32Array(1800); let sum = 0, sq = 0, move = 0;
+  for (let i = 0; i < 1800; i++) { a[i] = (d[i * 4] * 3 + d[i * 4 + 1] * 6 + d[i * 4 + 2]) / 10; sum += a[i]; sq += a[i] * a[i]; if (prev) move += Math.abs(a[i] - prev[i]); }
+  const spread = Math.sqrt(Math.max(0, sq / 1800 - (sum / 1800) ** 2)); move = prev ? move / 1800 : 99; prev = a; still = move < 6 && spread > 20 ? still + 1 : 0;
+  camSay(sum / 1800 < 35 ? 'Too dark. Find more light' : move < 14 && spread > 20 ? 'Reading the number. Hold still' : 'Fill the frame, with the number in the yellow box');
+  if (move < 30 && spread > 20 && !reading) readLive(f); /* a hand is never quite still, so read anyway and let several looks agree */
+  if (still >= 5 && key() && Date.now() - since > 9000) { auto = false; take(); }
+}
+async function readLive(f) {
+  reading = true; const mine = stream;
+  try {
+    const c = crop(f.v, f.x, f.y, f.w, f.h, 1100, true), r = await readRows(c, bottomRows(c.width, c.height, pass++));
+    if (mine !== stream || !auto) return; const now = new Map(); r.reads.forEach(x => now.set(x.text, Math.max(now.get(x.text) || 0, x.sure)));
+    for (const [t, s] of now) if (s > .5 && await plausible(t)) votes.set(t, (votes.get(t) || 0) + s);
+    const [a, b] = [...votes].sort((x, y) => y[1] - x[1]);
+    if (a && a[1] >= 1.5 && (!b || a[1] - b[1] >= .8) && mine === stream && auto) { auto = false; const thumb = crop(c, 0, 0, c.width, c.height, 420).toDataURL('image/jpeg', .8); closeCam(); await foundNumber([a[0]], {thumb}); }
+  } finally { reading = false; }
+}
+async function take() {
+  const f = frame(); if (!f) return camSay('The camera is still starting');
+  auto = false; const big = crop(f.v, f.x, f.y, f.w, f.h, 2000); closeCam(); await identify(big, big.width, big.height, true);
+}
+/* ---------- from a picture to a card ---------- */
+async function foundNumber(list, seen) {
+  view = 'scan'; clear(); const mine = turn; busy('Read ' + list[0] + '. Finding the card');
+  try {
+    let hits = []; for (const t of list.slice(0, 3)) { hits = await findTyped({...parseQuery(t), lang: ''}); if (hits.length) break; }
+    if (mine !== turn) return true; if (seen.lang && hits.some(c => c.lang === seen.lang)) hits = [...hits.filter(c => c.lang === seen.lang), ...hits.filter(c => c.lang !== seen.lang)];
+    if (!hits.length) return false;
+    $('q').value = list[0];
+    if (hits.length === 1) await openCard(hits[0], {seen}); else if (seen.lang && hits.filter(c => c.lang === seen.lang).length === 1) await openCard(hits[0], {seen, others: hits.slice(1)}); else pickCard(hits, seen, 'Read ' + list[0] + '. Which one is it?');
+    return true;
+  } catch (e) { if (mine === turn) trouble(e, () => foundNumber(list, seen)); return true; } finally { if (mine === turn || view === 'pick') busy(''); }
+}
+async function identify(img, W, H, isCard) {
+  view = 'scan'; clear(); const mine = turn; busy('Reading the picture'); toOut();
+  const thumb = crop(img, 0, 0, W, H, 420).toDataURL('image/jpeg', .8); let r = {found: []};
+  try {
+    r = await readPicture(img, W, H, isCard); if (mine !== turn) return;
+    const seen = {thumb, slab: r.slab, lang: r.lang};
+    if (r.found.length && await foundNumber(r.found, seen)) return;
+    if (!key()) return say('The number couldn’t be read', 'Type the number at the bottom of the card instead, or try a closer, sharper picture with less glare.', isCard && el('button', {type: 'button', on: openCam}, 'Scan again'), el('p', {className: 'src'}, 'With a free PokeInvest key, the app can also recognise a card from its picture.'));
+    const my = turn; busy('Asking PokeInvest which card this is');
+    const fd = new FormData(); fd.append('image', await blobOf(crop(img, 0, 0, W, H, 1400)), 'card.jpg');
+    const a = await pi('/api/identify', {method: 'POST', body: fd}); if (my !== turn) return;
+    const cards = seenBy(a), s = a?.slab, g = s && (s.grade ?? s.grade_label); if (s && g) seen.slab = {grader: String(s.company || s.grader || '').toUpperCase().replace('BECKETT', 'BGS'), grade: String(g)};
+    if (!cards.length) return say('No card found in that picture', 'Type the number at the bottom of the card, or try a clearer picture.');
+    if (cards[0].sure === 'verified' || (cards[0].sure === 'likely' && cards.length === 1)) return await openCard(cards[0], {seen, others: cards.slice(1)});
+    pickCard(cards, seen, 'Which one is it?');
+  } catch (e) { trouble(e, () => identify(img, W, H, isCard)); } finally { if (view !== 'card') busy(''); }
+}
+async function fromFile(input, isCard) {
+  const file = input.files?.[0]; input.value = ''; if (!file) return; const url = URL.createObjectURL(file), img = new Image();
+  try { await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no({code: 'image'}); img.src = url; }); const c = crop(img, 0, 0, img.naturalWidth, img.naturalHeight, 2200); await identify(c, c.width, c.height, isCard); }
+  catch (e) { trouble(e); } finally { URL.revokeObjectURL(url); }
+}
+
+/* ---------- buttons ---------- */
+$('scan').onclick = openCam; $('snap').onclick = take; $('stop').onclick = () => { closeCam(); recents(); }; $('gear').onclick = () => { if (stream) closeCam(); keyForm(); };
+$('shot').onclick = () => $('fshot').click(); $('photo').onclick = () => $('fphoto').click();
+$('fshot').onchange = e => fromFile(e.target, false); $('fphoto').onchange = e => fromFile(e.target, true);
+const find = async () => {
+  const q = $('q').value.trim(); if (!q) return $('q').focus();
+  $('q').blur(); if (stream) closeCam(); view = 'typed'; clear(); const mine = turn; busy('Looking for ' + q);
+  try {
+    const p = parseQuery(q), a = await findTyped(p); if (mine !== turn) return;
+    if (!a.length) return say('No card found for “' + q + '”', 'Check the number, or add the Pokémon’s name, such as “umbreon 215”.');
+    if (a.length === 1) return await openCard(a[0]);
+    pickCard(a, null, p.number && !p.total && !p.name && !p.code ? 'Many sets have a number ' + p.number + '. Which card is it?' : 'Which card is it?');
+  } catch (e) { if (mine === turn) trouble(e, find); } finally { if (mine === turn || view === 'pick') busy(''); }
+};
+$('find').onsubmit = e => { e.preventDefault(); find(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && stream) closeCam(); });
+recents(); names();
+if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+window.cardApp = {parseQuery, findTyped, identify, readPicture, readRows, bottomRows, crop, slabIn, plausible};
+}
+</script>
+</body>
+</html>
