@@ -11,6 +11,24 @@
   "pve": 127,
   "type": "flying"
  },
+ "Alolan Raichu": {
+  "pve": 51,
+  "type": "electric",
+  "great": 263,
+  "ultra": 213
+ },
+ "Primeape": {
+  "pve": 87,
+  "type": "fighting",
+  "great": 203,
+  "ultra": 169
+ },
+ "Absol": {
+  "pve": 29,
+  "type": "dark",
+  "great": 752,
+  "ultra": 579
+ },
  "Lugia": {
   "pve": 40,
   "type": "psychic",
