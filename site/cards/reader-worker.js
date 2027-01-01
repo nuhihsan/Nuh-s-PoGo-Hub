@@ -103,7 +103,7 @@ function level(B, y0) {
   for (let x = 0; x < ow; x++) { const f = Math.max(0, Math.min(step - 1, (x + .5) / cw - .5)), k = f | 0, k2 = Math.min(step - 1, k + 1), u = f - k, l = lo[k] * (1 - u) + lo[k2] * u, q = hi[k] * (1 - u) + hi[k2] * u; for (let y = 0; y < 32; y++) out[y * ow + x] = Math.max(0, Math.min(1, (o[at + y * ow + x] - l) / (q - l))) - .5; }
   return out;
 }
-const SIZES = [.046, .055, .037];
+const SIZES = [.046, .037, .055];
 /* Only a number that a real set has can count. sets: how many cards each printed total really has. */
 function real(t, sets) { if (/-P$|^[A-Z]/.test(t)) return true; const [a, b] = t.split('/').map(Number); return !!a && !!b && (sets ? a <= (sets[b] || -9) + 3 : a <= b * 1.7); }
 /* b is a with one character missing or wrong: a blurred look at the same number */
@@ -114,8 +114,10 @@ onmessage = async e => {
     await ready;
     const boxes = findCards(grey, w, h, deep ? [-7.5, -4.5, -1.5, 1.5, 4.5, 7.5] : [-3, 0, 3], live ? .45 : .28), t1 = performance.now();
     const whole = {cx: w / 2, cy: h / 2, w: Math.min(w, h * 63 / 88), h: Math.min(h, w * 88 / 63), deg: 0, whole: true}, sum = {}, odd = {};
-    const list = live ? [boxes[0] || whole] : [...boxes, whole], stop = t1 + (limit || 5000); let strips = 0, box = null, clear = '';
-    look: for (let z = 0; z < SIZES.length; z++) for (const b of list) {
+    const list = live ? [boxes[0] || whole] : [...boxes.slice(0, 2), whole, ...boxes.slice(2)], stop = t1 + (limit || 5000); let strips = 0, box = null, clear = '';
+    /* likeliest first: the best boxes at the usual size, then smaller print, as on a card inside a slab, then larger */
+    const plan = list.flatMap((b, i) => SIZES.map((_, z) => [b, z, i + [0, 2.1, 4.2][z]])).sort((a, c) => a[2] - c[2]);
+    look: for (const [b, z] of plan) {
       const B = band(grey, w, h, b, .868, 1.012, b.w * SIZES[(z + pass) % SIZES.length]);
       for (let y = B.h - 32; y >= 0; y -= 9) { const s = level(B, y); if (!s) continue; strips++;
         for (const [text, sure] of numbers(run(s, B.w))) { if (sure < .3) continue; if (!real(text, sets)) { odd[text] = (odd[text] || 0) + sure; continue; } sum[text] = (sum[text] || 0) + sure; if (sure > .5) box = b; }
