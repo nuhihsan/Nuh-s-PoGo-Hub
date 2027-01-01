@@ -11,36 +11,52 @@
   "pve": 127,
   "type": "flying"
  },
- "Alolan Raichu": {
-  "pve": 51,
-  "type": "electric",
-  "great": 263,
-  "ultra": 213
- },
- "Primeape": {
-  "pve": 87,
-  "type": "fighting",
-  "great": 203,
-  "ultra": 169
- },
- "Absol": {
-  "pve": 29,
-  "type": "dark",
-  "great": 752,
-  "ultra": 579
- },
- "Lugia": {
-  "pve": 40,
+ "Galarian Mr. Mime": {
+  "pve": 94,
   "type": "psychic",
-  "great": "over",
-  "ultra": 192,
-  "master": 11
+  "great": 825,
+  "ultra": 720
  },
- "Mega Glalie": {
-  "pve": 7,
+ "Aggron": {
+  "pve": 26,
+  "type": "rock",
+  "great": "over",
+  "ultra": 329,
+  "master": 161
+ },
+ "Hisuian Avalugg": {
+  "pve": 13,
   "type": "ice",
-  "great": 483,
-  "ultra": 415
+  "great": "over",
+  "ultra": 338,
+  "master": 111
+ },
+ "Tornadus (Therian)": {
+  "pve": 11,
+  "type": "flying",
+  "great": "over",
+  "ultra": 484,
+  "master": 280
+ },
+ "Thundurus (Therian)": {
+  "pve": 4,
+  "type": "electric",
+  "great": "over",
+  "ultra": 414,
+  "master": 113
+ },
+ "Landorus (Therian)": {
+  "pve": 5,
+  "type": "ground",
+  "great": "over",
+  "ultra": 310,
+  "master": 21
+ },
+ "Mega Falinks": {
+  "pve": 23,
+  "type": "fighting",
+  "great": 871,
+  "ultra": 650
  },
  "Shadow Dratini": {
   "pve": 98,
