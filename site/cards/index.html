@@ -142,7 +142,10 @@ main .scan:is(.ok,.bad,.none,.net) .row button{background:#fff;color:#17171b;bor
 .mine{list-style:none;margin:0;padding:0}.mine li{border-top:1px solid var(--line);padding:10px 0 6px}.mine li:first-child{border-top:0}
 #recent .mine .go:not(.line){display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;background:none;color:var(--ink);padding:0;text-align:left;border-radius:8px;font-weight:400}
 .mine .im{width:54px;height:75px;border-radius:5px;object-fit:cover;background:var(--pane);display:block}.mine .who{display:grid;gap:2px;min-width:0}.mine .who b{font-size:17px;line-height:1.2;overflow-wrap:anywhere}.mine i{font-style:normal;font-size:14px;line-height:1.3;color:var(--soft)}.mine .p{display:grid;gap:2px;text-align:right;white-space:nowrap}.mine .p b{font-size:17px;font-variant-numeric:tabular-nums}
-.mine .do{display:flex;gap:6px;margin-left:58px}#recent .mine .do button:not(.line){min-height:44px;padding:4px 10px;background:none;color:var(--ink);font-size:15px;text-decoration:underline;text-underline-offset:3px}#recent .mine .do button[aria-pressed=true]:not(.line){font-weight:700;color:light-dark(#17693a,#5fd693);text-decoration:none}
+.pcgo{display:inline-flex;align-items:center;min-height:44px;padding:4px 8px;color:var(--ink);font-size:15px;font-weight:600;text-underline-offset:3px;white-space:nowrap}.away{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:6px max(0px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(0px,env(safe-area-inset-left))}.away[hidden]{display:none}.away .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.away button{display:flex;align-items:center;justify-content:center;gap:7px;background:var(--pane);color:var(--ink);min-height:48px;font-size:17px}.away svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.isaway main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.row.pc{margin-top:14px}.row.pc .btn{flex:1;text-align:center}
+.mine .do{flex-wrap:wrap;display:flex;gap:6px;margin-left:58px}#recent .mine .do button:not(.line){min-height:44px;padding:4px 10px;background:none;color:var(--ink);font-size:15px;text-decoration:underline;text-underline-offset:3px}#recent .mine .do button[aria-pressed=true]:not(.line){font-weight:700;color:light-dark(#17693a,#5fd693);text-decoration:none}
 .stage.flash .card{animation:flash .5s ease-out}@keyframes flash{0%{box-shadow:0 0 0 6px #3ddc84}100%{box-shadow:0 0 0 0 #3ddc8400}}
 .run{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.run[hidden]{display:none}.run li{display:flex;gap:10px;align-items:center;background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 10px 7px 7px}.run img{width:34px;height:47px;object-fit:cover;border-radius:4px;flex:none}.run span{min-width:0;display:grid;gap:1px}.run b{font-size:16px;line-height:1.2;overflow-wrap:anywhere}.run i{font-style:normal;font-size:14px;line-height:1.3;color:var(--soft)}.run .ask b::after{content:" · to check";font-weight:400}
 .tabs.three{grid-template-columns:repeat(3,1fr)}.big{width:min(240px,70%);border-radius:10px;display:block;margin:4px auto}
@@ -191,6 +194,7 @@ main .scan:is(.ok,.bad,.none,.net) .row button{background:#fff;color:#17171b;bor
   <section id="hello" class="src" hidden><p>Scan a card to see what it sells for and the most you should pay for it to be a steal. Raw prices work straight away. Graded prices need your own free key.</p></section>
   <section id="recent" hidden></section>
 </div></main>
+<nav class="away" id="away" aria-label="Back and home" hidden><div class="wrap"><button type="button" id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button><button type="button" id="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>Home</button></div></nav>
 <script>
 {
 /* ---------- settings ---------- */
@@ -426,8 +430,38 @@ const cut = (img, W, H, b) => { if (!b || b.whole || b.w < W * .2) return crop(i
 
 /* ---------- showing things ---------- */
 let view = 'home', turn = 0;
-const clear = () => { turn++; last = null; $('out').replaceChildren(); $('note').replaceChildren(); $('scanbox').hidden = $('recent').hidden = $('hello').hidden = $('keybox').hidden = true; busy(''); };
+const clear = () => { leave(); turn++; last = null; $('out').replaceChildren(); $('note').replaceChildren(); $('scanbox').hidden = $('recent').hidden = $('hello').hidden = $('keybox').hidden = true; busy(''); };
 let last = null;
+/* ---------- back and home ----------
+   Every page gets a step in the browser's own history, so the iPhone's swipe works too. The page that is left is put aside whole, with its list, its scroll and what was typed, and comes back as it was.
+   A scan or a search at work, and the key form, aren't pages to come back to: whatever follows takes their place. */
+const PAGES = new Map(), PASSING = ['scan', 'typed', 'key']; let at = 0, page = {kind: 'home'}, nextId = '', lastKept = null;
+const BOXES = ['scanbox', 'keybox', 'note', 'out'];
+const aside = () => { if (page.kind === 'gone') return; const o = {...page, y: scrollY, last, deal, tab, allOpen, PENDING, lastKept, box: BOXES.map(i => [$(i).className, $(i).hidden, [...$(i).childNodes]])}; PAGES.set(at, o); };
+const bar = () => { const away = page.kind !== 'home'; $('away').hidden = !away; document.body.classList.toggle('isaway', away); };
+function leave() {
+  const id = nextId; nextId = ''; if (view === 'home') return;
+  if (!(PASSING.includes(page.kind) || page.kind === view && (view === 'mine' || id && id === page.id))) { aside(); for (const k of [...PAGES.keys()]) if (k > at) PAGES.delete(k); at++; history.pushState({at}, ''); page = {}; }
+  page.kind = view; page.id = id; page.redo = null; page.q = $('q').value; bar();
+}
+function arrive(to) {
+  const R = RUN, was = page.kind, n = R?.items.length || 0; RUN = null; if (stream) closeCam(); if (!(PASSING.includes(was) && !$('scanbox').classList.contains('choose'))) aside(); else PAGES.delete(at);
+  const o = PAGES.get(to) || {kind: 'home'}, down = to < at; at = to; if (was === 'mine' && o.kind === 'mine' && to > 0 && down) return history.back();
+  page = {kind: o.kind, id: o.id, redo: o.redo, q: o.q}; view = o.kind; turn++; busy(''); PENDING = o.PENDING || null; lastKept = o.lastKept || null; if (o.tab) { tab = o.tab; allOpen = o.allOpen; } $('q').value = o.q || ''; $('q').blur();
+  if (o.box && o.kind !== 'home') { o.box.forEach(([c, h, k], i) => { const b = $(BOXES[i]); b.className = c; b.hidden = h; b.replaceChildren(...k); }); last = o.last; deal = o.deal; } else { last = null; for (const i of ['note', 'out']) $(i).replaceChildren(); $('scanbox').hidden = $('keybox').hidden = true; }
+  if ($('scanbox').classList.contains('work')) $('scanbox').hidden = true;
+  $('recent').hidden = $('hello').hidden = true; bar(); recents(); if (view === 'card') { $('keepbar')?.replaceChildren(); if (lastKept) keepBar(lastKept); } scrollTo(0, top0 ? 0 : o.y || 0); top0 = false;
+  if (page.redo) { const again = page.redo; again(); }
+  if (n) ran(R, n);
+}
+let top0 = false;
+/* The camera was left with cards already added: they stay, and this says so wherever you come back to. */
+async function ran(R, n) { const mine = turn, tell = () => { const q = R.items.filter(i => i.e?.todo).length; result('ok', 'Added ' + n + (n === 1 ? ' card' : ' cards'), (n === 1 ? 'It’s' : 'They’re') + ' in My cards.' + (q ? ' ' + q + (q === 1 ? ' needs' : ' need') + ' a quick check.' : '')); }; tell(); await within(R.queue, 45000).catch(() => {}); if (mine === turn) { tell(); recents(); } }
+const back = () => at > 0 ? history.back() : arrive(0);
+const goHome = () => { top0 = true; at > 0 ? history.go(-at) : arrive(0); };
+/* My cards, wherever it was last open, rather than one more copy of it */
+const toMine = () => { const k = [...PAGES.keys()].filter(k => k < at && PAGES.get(k).kind === 'mine').pop(); if (k === undefined || page.kind === 'mine') return false; const o = PAGES.get(k); o.tab = tab; history.go(k - at); return true; };
+history.scrollRestoration = 'manual'; history.replaceState({at: 0}, ''); addEventListener('popstate', e => arrive(Number(e.state?.at) || 0));
 /* The result of a scan, always in the same place: working, found, choose, not found, or no connection. */
 const MARK = {work: '', ok: 'M5 13l5 5L20 7', choose: 'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 4v.1', bad: 'M6 6l12 12M18 6L6 18', none: 'M6 6l12 12M18 6L6 18', net: 'M12 5v9m0 4v.1'};
 const mark = k => { const n = 'http://www.w3.org/2000/svg', g = document.createElementNS(n, 'svg'), q = document.createElementNS(n, 'path'); g.setAttribute('viewBox', '0 0 24 24'); g.setAttribute('aria-hidden', 'true'); g.setAttribute('class', 'mark'); q.setAttribute('d', MARK[k] || 'M12 3a9 9 0 1 1-9 9'); g.append(q); return g; };
@@ -443,14 +477,31 @@ function say(title, text, ...more) { $('scanbox').hidden = true; $('note').repla
 const pic = c => c.image ? el('img', {className: 'im', src: c.image + '/low.png', alt: '', loading: 'lazy'}) : el('span', {className: 'im'});
 const bits = c => [pic(c), el('b', null, c.name), el('i', null, c.set), el('i', null, 'No. ' + c.number + (c.of && /^\d/.test(c.number) ? '/' + c.of : ''))];
 function pickCard(cards, seen, title, go) {
-  view = 'pick'; busy('');
+  view = page.kind = 'pick'; busy('');
   $('out').replaceChildren(el('section', null, title && el('h2', null, title), el('ul', {className: 'list pics'}, cards.slice(0, 40).map(c => el('li', null, el('button', {type: 'button', on: () => (go || openCard)(c, {seen, others: cards.filter(x => x !== c)})}, bits(c))))), cards.length > 40 && el('p', {className: 'src'}, 'Showing 40 of ' + cards.length + '. Add the Pokémon’s name to narrow it down.')));
   toOut();
 }
 const searchTerm = c => [c.lang === 'ja' ? 'Japanese' : '', c.name, c.number + (c.of && /^\d+$/.test(c.number) ? '/' + c.of : ''), c.of ? '' : c.set].filter(Boolean).join(' ').replace(/\[|\]/g, '');
 const ebay = (c, more) => 'https://www.ebay.com/sch/i.html?LH_Sold=1&LH_Complete=1&_nkw=' + encodeURIComponent(searchTerm(c) + (more ? ' ' + more : ''));
 const out = (t, u) => el('a', {className: 'btn line', href: u, target: '_blank', rel: 'noopener noreferrer'}, t);
-const links = (c, url) => el('div', {className: 'row'}, /^https:\/\/www\.pokeinvest\.io\//.test(url || '') && out('PokeInvest page', url), out('eBay sold listings', ebay(c)), out('PriceCharting', 'https://www.pricecharting.com/search-products?type=prices&q=' + encodeURIComponent([c.name, c.number, c.set].join(' '))));
+/* PriceCharting keeps each card at set/name-number. These are its set names, checked one by one on 1 Jan 2027; a set that is not here gets a search. */
+const PCJ = Object.fromEntries("SV1S=scarlet-ex|SV1V=violet-ex|SV1A=triplet-beat|SV2P=snow-hazard|SV2D=clay-burst|SV2A=scarlet-&-violet-151|SV3=ruler-of-the-black-flame|SV3A=raging-surf|SV4K=ancient-roar|SV4M=future-flash|SV4A=shiny-treasure-ex|SV5K=wild-force|SV5M=cyber-judge|SV5A=crimson-haze|SV6=mask-of-change|SV6A=night-wanderer|SV7=stellar-miracle|SV7A=paradise-dragona|SV8=super-electric-breaker|SV8A=terastal-festival|SV9=battle-partners|SV9A=heat-wave-arena|SV10=glory-of-team-rocket|SV11B=black-bolt|SV11W=white-flare|M1L=mega-brave|M1S=mega-symphonia|M2=inferno-x|M2A=mega-dream-ex|M3=nihil-zero|M4=ninja-spinner|M5=abyss-eye|M6=storm-emeralda|M6A=30th-celebration|MC=start-deck-100-battle-collection|S4A=shiny-star-v|S6A=eevee-heroes|S8A=25th-anniversary-collection|S8B=vmax-climax|S9=star-birth|S10A=dark-phantasma|S10B=go|S11A=incandescent-arcana|S12A=vstar-universe|SM9=tag-bolt|SM11B=dream-league|SM12A=tag-all-stars|SM1S=collection-sun|SM1M=collection-moon|SM1+=strength-expansion-pack-sun-&-moon|SM2K=islands-await-you|SM2L=alolan-moonlight|SM2+=facing-a-new-trial|SM3N=darkness-that-consumes-light|SM3H=battle-rainbow|SM3+=shining-legends|SM4S=awakened-heroes|SM4A=ultradimensional-beasts|SM4+=gx-battle-boost|SM5S=ultra-sun|SM5M=ultra-moon|SM5+=ultra-force|SM6=forbidden-light|SM6A=dragon-storm|SM6B=champion-road|SM7=sky-splitting-charisma|SM7A=thunderclap-spark|SM7B=fairy-rise|SM8=super-burst-impact|SM8A=dark-order|SM8B=gx-ultra-shiny|SM9A=night-unison|SM9B=full-metal-wall|SM10=double-blaze|SM10A=gg-end|SM10B=sky-legend|SM11=miracle-twins|SM11A=remix-bout|SM12=alter-genesis|SMP2=detective-pikachu|S1W=sword|S1H=shield|S1A=vmax-rising|S2=rebel-clash|S2A=explosive-walker|S3=infinity-zone|S3A=legendary-heartbeat|S4=amazing-volt-tackle|S5I=single-strike-master|S5R=rapid-strike-master|S5A=matchless-fighter|S6H=silver-lance|S6K=jet-black-spirit|S7D=skyscraping-perfection|S7R=blue-sky-stream|S8=fusion-arts|S9A=battle-region|S10D=time-gazer|S10P=space-juggler|S11=lost-abyss|S12=paradigm-trigger|PMCG1=expansion-pack|PMCG2=jungle|PMCG3=mystery-of-the-fossils|PMCG4=rocket-gang|PMCG5=leaders'-stadium|PMCG6=challenge-from-the-darkness|NEO1=gold-silver-new-world|NEO2=crossing-the-ruins|NEO3=awakening-legends|NEO4=darkness-and-to-light|VS1=vs|WEB1=web|E1=expedition-expansion-pack|E2=the-town-on-no-map|E3=wind-from-the-sea|E4=split-earth|E5=mysterious-mountains|ADV2=miracle-of-the-desert|ADV3=rulers-of-the-heavens|ADV4=magma-vs-aqua-two-ambitions|ADV5=undone-seal|PCG1=flight-of-legends|PCG2=clash-of-the-blue-sky|PCG3=rocket-gang-strikes-back|PCG4=golden-sky-silvery-ocean|PCG5=mirage-forest|PCG6=holon-research|PCG7=holon-phantom|PCG8=miracle-crystal|PCG9=offense-and-defense-of-the-furthest-ends|PCG10=world-champions-pack|L1A=heartgold-collection|L1B=soulsilver-collection|L2=reviving-legends|LL=lost-link|L3=clash-at-the-summit|BW1B=black-collection|BW1A=white-collection|BW2=red-collection|BW3A=psycho-drive|BW3B=hail-blizzard|BW4=dark-rush|DS=dragon-selection|BW5A=dragon-blade|BW5B=dragon-blast|BW6A=freeze-bolt|BW6B=cold-flare|BW7=plasma-gale|BW8A=spiral-force|BW8B=thunder-knuckle|SC=shiny-collection|BW9=megalo-cannon|EBB=ex-battle-boost|XY1A=collection-x|XY1B=collection-y|XY2=wild-blaze|XY3=rising-fist|XY4=phantom-gate|XY5A=gaia-volcano|XY5B=tidal-storm|XY6=emerald-break|XY7=bandit-ring|XY8A=blue-shock|XY8B=red-flash|XY9=rage-of-the-broken-heavens|XY10=awakening-psychic-king|XY11A=fever-burst-fighter|XY11B=cruel-traitor|CP1=double-crisis|CP2=legendary-shine-collection|CP3=pokekyun-collection|CP4=premium-champion-pack|CP5=dream-shine-collection|CP6=20th-anniversary".split('|').map(x => x.split('=')));
+const PCE = Object.fromEntries("ecard1=expedition|ex4=team-magma-&-team-aqua|ex6=fire-red-&-leaf-green|pop6=pop-series-6|pop7=pop-series-7|pop8=pop-series-8|pop9=pop-series-9|ru1=rumble|hgss1=heartgold-&-soulsilver|rc=legendary-treasures|xy0=kalos-starter|sma=hidden-fates|swsh4.5sv=shining-fates|swsh9tg=brilliant-stars|swsh10tg=astral-radiance|swsh11tg=lost-origin|swsh12tg=silver-tempest|swsh12.5gg=crown-zenith|swsh10.5=go|sv03.5=scarlet-&-violet-151|mfb=my-first-battle|2011bw=mcdonalds-2011|2012bw=mcdonalds-2012|2014xy=mcdonalds-2014|2015xy=mcdonalds-2015|2016xy=mcdonalds-2016|2017sm=mcdonalds-2017|2018sm=mcdonalds-2018|2019sm=mcdonalds-2019|2021swsh=mcdonalds-2021|2022swsh=mcdonalds-2022|2023sv=mcdonalds-2023|2024sv=mcdonalds-2024|dpp=promo|hgssp=promo|bwp=promo|xyp=promo|smp=promo|swshp=promo".split('|').map(x => x.split('=')));
+const PCN = " 30th-celebration promo delta-reign base-set ascended-heroes prismatic-evolutions scarlet-&-violet-151 pitch-black destined-rivals crown-zenith chaos-rising celebrations phantasmal-flames evolutions perfect-order evolving-skies team-rocket fossil black-bolt ancient-origins aquapolis arceus astral-radiance breakpoint breakthrough base-set-2 battle-styles best-of-game black-&-white boundaries-crossed brilliant-stars burning-shadows call-of-legends celestial-storm champion's-path chilling-reign cosmic-eclipse crimson-invasion crystal-guardians dark-explorers darkness-ablaze delta-species deoxys detective-pikachu diamond-&-pearl double-crisis dragon dragon-frontiers dragon-majesty dragon-vault dragons-exalted emerald emerging-powers expedition fates-collide flashfire forbidden-light furious-fists fusion-strike generations great-encounters guardians-rising gym-challenge gym-heroes heartgold-&-soulsilver hidden-fates hidden-legends holon-phantoms journey-together jungle legend-maker legendary-collection legendary-treasures legends-awakened lost-origin lost-thunder majestic-dawn mega-evolution mysterious-treasures neo-destiny neo-discovery neo-genesis neo-revelation next-destinies noble-victories obsidian-flames pop-series-1 pop-series-2 pop-series-3 pop-series-4 pop-series-5 paldea-evolved paldean-fates paradox-rift phantom-forces plasma-blast plasma-freeze plasma-storm platinum power-keepers primal-clash rebel-clash rising-rivals roaring-skies ruby-&-sapphire sandstorm scarlet-&-violet scarlet-&-violet-energy secret-wonders shining-fates shining-legends shrouded-fable silver-tempest skyridge southern-islands steam-siege stellar-crown stormfront sun-&-moon supreme-victors surging-sparks sword-&-shield team-rocket-returns team-up temporal-forces triumphant twilight-masquerade ultra-prism unbroken-bonds undaunted unified-minds unleashed unseen-forces vivid-voltage white-flare xy ";
+function pcCard(c) {
+  const ja = c.lang === 'ja', id = String(c.setId || ''), K = id.toUpperCase(), promo = ja && /-P$/.test(K);
+  const slug = s => s.toLowerCase().replace(/[’‘]/g, "'").replace(/[,.:!?]/g, '').trim().replace(/\s+/g, '-');
+  const bare = slug(String(c.set || '').replace(/^Japanese /, '')); const set = ja ? promo ? 'promo' : PCJ[K] || PCJ[K.replace(/P$/, '+')] || (!K && bare && Object.values(PCJ).includes(bare) ? bare : '') : PCE[id] || (bare && PCN.includes(' ' + bare + ' ') ? bare : '');
+  /* A Japanese name must be one the app fully knows: "Gyarados" for a card that is really Giovanni's Gyarados would miss its page */
+  const jp = t => /[^\x00-\x7f’‘éÉ♀♂δ★☆◇]/.test(t || ''), own = c.own || (jp(c.name) ? c.name : ''), known = own ? english(own) : '', whole = !own || (known && (!/の/.test(own) || /’s /.test(known)) && (c.name === known || c.name === own)), latin = known && (whole || jp(c.name)) ? known : jp(c.name) ? '' : c.name;
+  const name = String(latin || '').replace(/\s*[♀♂δ]/g, '').replace(/\s*[★☆]/g, ' Gold Star').replace(/◇/g, 'Prism Star').replace(/[’‘]/g, "'"), n = cleanNum(c.number), old = ja && /^(?:PMCG|NEO|VS|WEB)/.test(K);
+  const sure = whole && set && n && !promo && !old && /^[\w&' .\-!?:,]+$/.test(name), full = 'pokemon-' + (ja ? 'japanese-' : '') + set;
+  if (sure) return {sure: true, url: 'https://www.pricecharting.com/game/' + encodeURIComponent(full).replace(/%26/g, '&') + '/' + encodeURIComponent(slug(name) + '-' + n.toLowerCase()).replace(/%26/g, '&')};
+  const words = [name, old ? '' : n + (promo ? id : ''), set ? full.replace(/-/g, ' ') : 'Pokemon ' + (/^Named by/.test(c.set || '') ? '' : c.set || '')].filter(Boolean).join(' ');
+  return {sure: false, url: 'https://www.pricecharting.com/search-products?type=prices&q=' + encodeURIComponent(words)};
+}
+const pcLink = (c, cls = 'btn line') => { const p = pcCard(c); return el('a', {className: cls, href: p.url, target: '_blank', rel: 'noopener noreferrer'}, p.sure ? 'Open on PriceCharting' : 'Search PriceCharting'); };
+const links = (c, url) => el('div', {className: 'row'}, /^https:\/\/www\.pokeinvest\.io\//.test(url || '') && out('PokeInvest page', url), out('eBay sold listings', ebay(c)));
 const howMany = l => l.single ? 'one recent sale, not an average' + (l.last ? ', ' + day(l.last) : '') : [l.sales && l.sales + (l.sales === 1 ? ' sale' : ' sales') + (l.days ? ' in ' + l.days + ' days' : ''), l.last && 'newest ' + day(l.last)].filter(Boolean).join(', ');
 function header(c, seen) {
   const src = c.image ? c.image + '/low.png' : seen?.thumb, slab = seen?.slab ? [seen.slab.grader, seen.slab.top && 'Pristine', seen.slab.grade].filter(Boolean).join(' ') : '';
@@ -458,12 +509,13 @@ function header(c, seen) {
   return el('div', {className: src ? 'id pic' : 'id'}, src && el('img', {src, alt: c.image ? c.name : 'Your picture of the card'}), el('div', null, el('h2', null, c.name), c.own && el('p', {lang: 'ja'}, c.own), el('p', null, [c.set, 'No. ' + c.number + (c.of && /^\d+$/.test(c.number) ? '/' + c.of : '')].join(' · ')), el('dl', {className: 'facts'}, facts.map(([k, v]) => el('div', null, el('dt', null, k + ' '), el('dd', null, String(v).slice(0, 60)))))));
 }
 async function openCard(c, x = {}) {
-  view = 'card'; clear(); newDeal(x); const mine = turn, live = () => mine === turn, seen = x.seen, how = seen?.how; let entry = x.past || x.entry || null;
+  const c0 = {...c}; nextId = c.id; view = 'card'; clear(); newDeal(x); page.redo = () => openCard(c0, entry && !x.past ? {...x, entry} : x); const mine = turn, live = () => mine === turn, seen = x.seen, how = seen?.how; let entry = x.past || x.entry || null;
   if (how) result('work', 'Found ' + c.name, 'Getting its prices'); else { busy('Getting prices for ' + c.name); toOut(); }
   const found = () => { if (how) result('ok', 'Scan worked: ' + c.name, (seen.read ? 'Read ' + seen.read + '. ' : 'Matched by its picture. ') + (reading ? 'Still reading the seller’s price.' : 'Check that the picture below is your card.'), again(how)); };
   const show = async (p, state) => { last = {c, p, x, state}; draw(c, p, x, state); await fxReady(); if (live()) entry = await log(c, p, x, entry, state); };
+  const whole = () => { if (live() && got1 && !reading) page.redo = null; }; let got1 = false;
   let reading = !!seen?.words; const late = async (slab, ask) => { if (!live()) return; let more = false; if (slab && !seen.slab?.grade) { seen.slab = slab; more = true; if (deal.cmp === 'Raw' && slab.grade) deal.cmp = slab.grader + ' ' + slab.grade; } if (ask && !deal.price) { seen.ask = ask; more = true; deal.price = ask.price.toFixed(2); deal.ship = ask.ship != null ? ask.ship.toFixed(2) : ''; deal.read = true; } if (more && last) { draw(last.c, last.p, last.x, last.state); entry = await log(last.c, last.p, x, entry, last.state); } };
-  seen?.later?.then(s => late(s)); seen?.words?.then(async w => { await late(w?.slab, w?.ask); reading = false; if (live() && $('scanbox').classList.contains('ok')) found(); const s = await w?.later; await late(s); }).catch(() => { reading = false; });
+  seen?.later?.then(s => late(s)); seen?.words?.then(async w => { await late(w?.slab, w?.ask); reading = false; if (live() && $('scanbox').classList.contains('ok')) found(); const s = await w?.later; await late(s); whole(); }).catch(() => { reading = false; whole(); });
   try {
     if (c.part) { const [l, id] = [c.lang, c.id.slice(3)]; c = await cardById(l, id).catch(e => { if (!x.past) throw {...e, found: c.name + ' ' + c.number + (c.of && /^\d/.test(c.number) ? '/' + c.of : '')}; x.stale = true; return null; }) || c; delete c.part; }
     else if (c.pi && !c.setId) c = await enrich(c);
@@ -472,7 +524,7 @@ async function openCard(c, x = {}) {
     if (!how) busy('Getting graded prices');
     const id = await findPi(c), got = await kept('pi-price-' + id, 6 * HOUR, () => pi('/api/prices/' + encodeURIComponent(id)));
     if (!live()) return; const p = readPrices(got.v, got.at); await show(p, p ? '' : 'down');
-  } catch (e) { if (live()) { if ($('out').firstChild) await show(null, e?.code || 'down'); else if (how) scanTrouble(e, () => openCard(c, x), how); else trouble(e, () => openCard(c, x)); } } finally { if (live()) busy(''); }
+  } catch (e) { if (live()) { if ($('out').firstChild) await show(null, e?.code || 'down'); else if (how) scanTrouble(e, () => openCard(c, x), how); else trouble(e, () => openCard(c, x)); } } finally { got1 = true; whole(); if (live()) busy(''); }
 }
 /* ---------- is it a steal? ---------- */
 const STEAL = .75, DEAR = 1.1, ENOUGH = 3, STALE = 180;
@@ -562,7 +614,7 @@ function draw(c, p, x, state) {
     mid = [openPrices(c), el('h2', {style: 'margin-top:28px'}, 'Graded'), state === 'wait' ? el('p', {className: 'src'}, 'Checking sold prices…') : [el('div', {className: 'msg', style: 'margin:10px 0 0'}, el('h3', null, w ? w[0] : WHY.down[0]), el('p', null, w ? w[1] : WHY.down[1]), ['nokey', 'badkey'].includes(state) && el('button', {type: 'button', on: () => keyForm(() => openCard(c, x))}, state === 'nokey' ? 'Add my free key' : 'Check my key')), el('p', {style: 'margin:16px 0 8px'}, 'See graded sales on eBay:'), el('div', {className: 'row'}, ['PSA 10', 'PSA 9', 'BGS 9.5', 'CGC 10', 'TAG 10'].map(g => out(g, ebay(c, g))))]];
   }
   const others = x.others?.slice(0, 8) || [], act = document.activeElement, at = act?.id?.startsWith('d-') ? [act.id, act.selectionStart] : null;
-  $('out').replaceChildren(el('section', null, header(c, x.seen), el('div', {id: 'keepbar', className: 'keepbar'}), x.past && pastNote(x.past, x.stale), dealBox(c, p, state, x.seen?.slab), mid), el('section', {className: 'src'},
+  $('out').replaceChildren(el('section', null, header(c, x.seen), el('div', {className: 'row pc'}, pcLink(c)), el('div', {id: 'keepbar', className: 'keepbar'}), x.past && pastNote(x.past, x.stale), dealBox(c, p, state, x.seen?.slab), mid), el('section', {className: 'src'},
     p && el('p', null, el('a', {href: PI, target: '_blank', rel: 'noopener noreferrer'}, 'Prices by PokeInvest'), ', fetched ' + stamp(p.at) + ', in US dollars. Each is the middle price of completed sales, not an asking price. A grade with no sales isn’t shown.'),
     (c.market?.length || c.euro?.avg) && el('p', null, (p ? 'Other raw prices' : 'Raw prices') + ' and card details come from ', el('a', {href: 'https://tcgdex.dev', target: '_blank', rel: 'noopener noreferrer'}, 'TCGdex'), '.' + (!c.market?.length ? ' Cardmarket sells mostly in Europe, so its prices are in euros.' : '')), links(c, p?.url || c.url)),
     others.length ? el('section', null, el('h2', null, 'Not this card?'), el('ul', {className: 'list pics'}, others.map(o => el('li', null, el('button', {type: 'button', on: () => openCard(o, {seen: x.seen, others: [c, ...x.others.filter(z => z !== o)]})}, bits(o)))))) : '');
@@ -590,10 +642,11 @@ function scanTrouble(e, retry, how) {
 
 /* ---------- the key, kept on this phone only ---------- */
 function keyForm(after) {
+  const over = page.kind === 'card'; view = 'key'; clear();
   const has = key(), box = $('keybox'), inp = el('input', {type: 'text', id: 'k', value: has, autocomplete: 'off', autocapitalize: 'off', spellcheck: false, placeholder: 'Paste your key'}), note = el('p', {role: 'status', className: 'src'});
-  const save = () => { const v = inp.value.trim(); if (!v) return void (note.textContent = 'Paste the key first.'); if (/\s/.test(v) || v.length < 8) return void (note.textContent = 'That doesn’t look like a whole key.'); if (!store.set('pi-key', v)) return void (note.textContent = 'This browser won’t keep it. Turn off private browsing.'); box.hidden = true; after ? after() : say('Key saved on this phone', 'Look up a card to see its graded prices.'); };
+  const save = () => { const v = inp.value.trim(); if (!v) return void (note.textContent = 'Paste the key first.'); if (/\s/.test(v) || v.length < 8) return void (note.textContent = 'That doesn’t look like a whole key.'); if (!store.set('pi-key', v)) return void (note.textContent = 'This browser won’t keep it. Turn off private browsing.'); box.hidden = true; if (over) { const o = PAGES.get(at - 1); if (o) o.redo = after || o.redo; return back(); } after ? after() : say('Key saved on this phone', 'Look up a card to see its graded prices.'); };
   box.replaceChildren(el('div', {className: 'msg key'}, el('h2', null, 'Your PokeInvest key'), el('ol', {className: 'steps'}, el('li', null, 'Get the free key at ', el('a', {href: PI + '/data-api/free', target: '_blank', rel: 'noopener noreferrer'}, 'PokeInvest'), '. It comes by email.'), el('li', null, 'Paste it here:')), el('label', {htmlFor: 'k', className: 'pick'}, 'Key'), inp, note,
-    el('div', {className: 'row'}, el('button', {type: 'button', on: save}, 'Save'), el('button', {type: 'button', className: 'line', on: () => { box.hidden = true; }}, 'Close'), has && el('button', {type: 'button', className: 'line', on: () => { localStorage.removeItem('pi-key'); box.hidden = true; say('Key removed', 'Raw prices still work.'); }}, 'Remove key')),
+    el('div', {className: 'row'}, el('button', {type: 'button', on: save}, 'Save'), el('button', {type: 'button', className: 'line', on: back}, 'Close'), has && el('button', {type: 'button', className: 'line', on: () => { localStorage.removeItem('pi-key'); box.hidden = true; say('Key removed', 'Raw prices still work.'); }}, 'Remove key')),
     el('p', {className: 'src'}, 'The key stays on this phone and is sent only to PokeInvest. With a key, a scan the phone can’t read by itself is sent to PokeInvest as a photo so it can name the card.')));
   box.hidden = false; box.scrollIntoView({block: 'start'});
 }
@@ -641,16 +694,16 @@ async function log(c, p, x, e, state) {
 }
 const change = async (e, v) => { Object.assign(e, v); try { await db.put(e); } catch { safe = false; } };
 /* Save or delete, right under a card that was just found */
-function keepBar(e) { const b = $('keepbar'); if (!b || !CARDS.includes(e)) return; b.replaceChildren(el('button', {type: 'button', className: e.saved ? '' : 'line', ariaPressed: String(e.saved), on: async () => { await change(e, {saved: !e.saved}); keepBar(e); }}, e.saved ? 'Saved' : 'Save this card'), el('span', null, e.saved ? 'In My cards, under Saved.' : 'In My cards, under History.')); }
+function keepBar(e) { lastKept = e; const b = $('keepbar'); if (!b || !CARDS.includes(e)) return; b.replaceChildren(el('button', {type: 'button', className: e.saved ? '' : 'line', ariaPressed: String(e.saved), on: async () => { await change(e, {saved: !e.saved}); keepBar(e); }}, e.saved ? 'Saved' : 'Save this card'), el('span', null, e.saved ? 'In My cards, under Saved.' : 'In My cards, under History.')); }
 const when = e => e.old ? 'Looked up before' : new Date(e.t).toLocaleString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true});
 const pastNote = (e, stale) => e.old ? null : el('p', {className: 'past'}, (e.how === 'Search' ? 'Looked up ' : 'Scanned ') + when(e) + '. ' + (e.price?.worth ? 'Then: usual price ' + rm(e.price.worth) + ' and steal price ' + rm(e.price.steal) + ' for ' + (/^Raw/.test(e.price.copy) ? 'a raw copy' : e.price.copy) + '. ' : '') + (e.c.id.startsWith('my:') ? 'It isn’t in the card list, so it has no prices here.' : stale ? 'The card list couldn’t be reached, so the prices below are from then.' : 'Prices below are from now.'));
 function recents() {
   const box = $('recent'); if (view === 'card' || view === 'pick') return; const full = view === 'mine', n = CARDS.filter(e => e.saved).length, a = tab === 'saved' ? CARDS.filter(e => e.saved) : tab === 'todo' && CARDS.some(e => e.todo) ? CARDS.filter(e => e.todo) : CARDS, few = full || allOpen ? a : a.slice(0, 8);
   box.hidden = !CARDS.length && !full && !undo; $('hello').hidden = !box.hidden || !!$('note').firstChild || !!$('out').firstChild; if (box.hidden) return;
   const t = (k, l) => el('button', {type: 'button', ariaPressed: String(tab === k), on: () => { tab = k; recents(); }}, l), open = CARDS.filter(e => e.todo).length; if (tab === 'todo' && !open) tab = 'all';
-  const check = e => el('li', null, el('button', {type: 'button', className: 'go', on: () => settle(e)}, e.thumb ? el('img', {className: 'im', src: e.thumb, alt: ''}) : el('span', {className: 'im'}), el('span', {className: 'who'}, el('b', null, e.todo.length === 1 ? e.todo[0].name : e.read ? 'Read ' + e.read : 'Number not read'), el('i', null, e.todo.length === 1 ? 'Its price is still to get' : e.todo.length > 1 ? e.todo.length + ' cards have it' : e.read ? 'Not in the card list' : 'The picture is kept'), el('i', null, when(e))), el('span', {className: 'p'}, el('b', null, e.todo.length > 1 ? 'Choose' : e.todo.length ? 'Get price' : 'Check'))), el('div', {className: 'do'}, el('button', {type: 'button', ariaLabel: 'Delete this scan', on: () => drop([e])}, 'Delete')));
+  const check = e => el('li', null, el('button', {type: 'button', className: 'go', on: () => settle(e)}, e.thumb ? el('img', {className: 'im', src: e.thumb, alt: ''}) : el('span', {className: 'im'}), el('span', {className: 'who'}, el('b', null, e.todo.length === 1 ? e.todo[0].name : e.read ? 'Read ' + e.read : 'Number not read'), el('i', null, e.todo.length === 1 ? 'Its price is still to get' : e.todo.length > 1 ? e.todo.length + ' cards have it' : e.read ? 'Not in the card list' : 'The picture is kept'), el('i', null, when(e))), el('span', {className: 'p'}, el('b', null, e.todo.length > 1 ? 'Choose' : e.todo.length ? 'Get price' : 'Check'))), el('div', {className: 'do'}, e.read && !e.todo.length && pcFind(e.read, 'pcgo'), el('button', {type: 'button', ariaLabel: 'Delete this scan', on: () => drop([e])}, 'Delete')));
   const row = e => e.todo ? check(e) : el('li', null, el('button', {type: 'button', className: 'go', on: () => openCard({...e.c, part: !e.c.pi && !e.c.id.startsWith('my:')}, {past: e, seen: e.c.id.startsWith('my:') ? {thumb: e.thumb} : undefined})}, e.thumb || e.c.image ? el('img', {className: 'im', src: e.thumb || e.c.image + '/low.png', alt: '', loading: 'lazy'}) : el('span', {className: 'im'}), el('span', {className: 'who'}, el('b', null, e.c.name), el('i', null, e.c.set + (e.c.number ? ' · No. ' + e.c.number : '') + (e.c.of && /^\d+$/.test(e.c.number) ? '/' + e.c.of : '')), el('i', null, when(e) + (e.old ? '' : ' · ' + e.how))), el('span', {className: 'p'}, e.price?.worth ? el('b', null, rm(e.price.worth)) : e.price?.raw ? el('b', null, e.price.raw) : el('i', null, 'No price'), e.price?.worth && !/^Raw/.test(e.price.copy) && el('i', null, e.price.copy), e.price?.steal && el('i', null, 'Steal ' + rm(e.price.steal)))),
-    el('div', {className: 'do'}, el('button', {type: 'button', ariaPressed: String(e.saved), ariaLabel: (e.saved ? 'Saved: ' : 'Save ') + e.c.name, on: async () => { await change(e, {saved: !e.saved}); recents(); }}, e.saved ? 'Saved' : 'Save'), el('button', {type: 'button', ariaLabel: 'Delete ' + e.c.name, on: () => drop([e])}, 'Delete')));
+    el('div', {className: 'do'}, el('button', {type: 'button', ariaPressed: String(e.saved), ariaLabel: (e.saved ? 'Saved: ' : 'Save ') + e.c.name, on: async () => { await change(e, {saved: !e.saved}); recents(); }}, e.saved ? 'Saved' : 'Save'), pcLink(e.c, 'pcgo'), el('button', {type: 'button', ariaLabel: 'Delete ' + e.c.name, on: () => drop([e])}, 'Delete')));
   box.replaceChildren(...[el('h2', null, 'My cards'), el('div', {className: open ? 'tabs three' : 'tabs'}, t('all', 'History (' + CARDS.length + ')'), t('saved', 'Saved (' + n + ')'), open > 0 && t('todo', 'To check (' + open + ')')),
     undo && el('p', {className: 'undo', role: 'status'}, undo.length === 1 ? 'Deleted ' + (undo[0].c?.name || 'that scan') + '. ' : 'Deleted ' + undo.length + ' cards. ', el('button', {type: 'button', on: async () => { const u = undo; undo = null; CARDS = [...CARDS, ...u].sort((a, b) => b.t - a.t); recents(); try { await db.put(...u); } catch { safe = false; } }}, 'Undo')),
     few.length ? el('ul', {className: 'mine'}, few.map(row)) : el('p', {className: 'src'}, tab === 'saved' ? 'Nothing saved yet. Tap Save on a card to keep it here.' : 'No cards yet. Every card you scan will be listed here.'), a.length > few.length && el('button', {type: 'button', className: 'line', on: () => { allOpen = true; recents(); }}, 'Show all ' + a.length),
@@ -679,9 +732,9 @@ let opening = false, lock = null;
 async function openCam(run) {
   run = run === true; PENDING = null;
   if (opening || stream) return; if (!navigator.mediaDevices?.getUserMedia) return noCam();
-  opening = true; view = 'scan'; clear(); wake(); setSizes(); let s;
-  try { s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 3840}, height: {ideal: 2160}}}); } catch (e) { return noCam(e); } finally { opening = false; }
-  if (document.hidden) return s.getTracks().forEach(t => t.stop());
+  opening = true; view = 'scan'; clear(); const mine = turn; wake(); setSizes(); let s;
+  try { s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 3840}, height: {ideal: 2160}}}); } catch (e) { return mine === turn && noCam(e); } finally { opening = false; }
+  if (document.hidden || mine !== turn) return s.getTracks().forEach(t => t.stop());
   stream = s; $('video').srcObject = s; $('video').style.transform = ''; for (const i of ['video', 'outline', 'liveacts']) $(i).hidden = false; $('idle').style.display = 'none'; $('acts').hidden = true; $('stage').classList.add('live');
   scrollTo({top: 0}); $('video').play().catch(() => {}); camSay('Starting the camera'); s.getVideoTracks()[0]?.addEventListener('ended', () => { if (stream === s) { if (run) return endRun('The camera stopped. '); closeCam(); result('bad', 'The camera stopped', 'Another app may have taken it.', again('Camera')); } }); if (run) { startRun(s); } else look(s);
 }
@@ -739,8 +792,8 @@ async function endRun(why = '') {
 }
 /* settle a scan that needed a check */
 function settle(e) {
-  const seen = {thumb: e.thumb, how: 'Camera', read: e.read}; view = 'pick'; clear(); $('q').value = e.read || ''; const put = c => openCard(c, {seen, entry: e, others: e.todo.filter(x => x.id !== c.id)});
-  if (e.todo.length === 1) return put({...e.todo[0], part: !e.todo[0].pi});
+  const seen = {thumb: e.thumb, how: 'Camera', read: e.read}, put = c => openCard(c, {seen, entry: e, others: todo.filter(x => x.id !== c.id)}), todo = e.todo;
+  if (e.todo.length === 1) return put({...e.todo[0], part: !e.todo[0].pi}); $('q').value = e.read || ''; view = 'pick'; clear();
   if (e.todo.length) { pickCard(e.todo.map(c => ({...c, part: !c.pi})), seen, '', put); return result('choose', 'Read ' + e.read + ': ' + e.todo.length + ' cards have it', 'Tap yours below.', act('Back to my cards', () => $('mine').click())); }
   PENDING = e; $('out').replaceChildren(el('section', null, e.thumb && el('img', {className: 'big', src: e.thumb, alt: 'Your picture of the card'}))); result('choose', e.read ? 'Read ' + e.read + ', but it’s not in the list' : 'Which card is this?', 'Type the number or name you see on it, then tap Find.', typeIt(), act('Back to my cards', () => $('mine').click(), true));
 }
@@ -764,7 +817,8 @@ async function look(mine) {
 async function take() { const f = frame(); if (!f) return camSay('The camera is still starting'); const big = crop(f.v, f.x, f.y, f.w, f.h, 3000); closeCam(); await identify(big, big.width, big.height, 'Camera'); }
 /* ---------- from a picture to a card ---------- */
 const unread = how => result('bad', 'Couldn’t read the number', how === 'Screenshot' ? 'No card number shows clearly in that picture. Type it from the listing, or crop closer to the card.' : 'Get all four edges of the card in view, without glare, and hold still. Or type the number at the bottom of the card.', again(how), typeIt());
-const notListed = async (n, how, thumb = '') => { const mine = turn, e = await keepEntry({id: newId(), t: Date.now(), how, read: n, thumb, todo: []}); if (mine !== turn) return; PENDING = e; result('none', 'Read ' + n + ', but it’s not in the card list', (e ? 'The scan is kept in My cards, under To check. ' : '') + 'Check the number first. If it’s right, type the card’s name to find it or to save it under that name.', act('Type the name', () => { scrollTo({top: 0}); $('q').value = ''; $('q').focus(); }), again(how), el('a', {className: 'btn line', href: 'https://www.ebay.com/sch/i.html?LH_Sold=1&LH_Complete=1&_nkw=' + encodeURIComponent('pokemon ' + n), target: '_blank', rel: 'noopener noreferrer'}, 'eBay sold listings')); };
+const notListed = async (n, how, thumb = '') => { const mine = turn, e = await keepEntry({id: newId(), t: Date.now(), how, read: n, thumb, todo: []}); if (mine !== turn) return; PENDING = e; result('none', 'Read ' + n + ', but it’s not in the card list', (e ? 'The scan is kept in My cards, under To check. ' : '') + 'Check the number first. If it’s right, type the card’s name to find it or to save it under that name.', act('Type the name', () => { scrollTo({top: 0}); $('q').value = ''; $('q').focus(); }), again(how), el('a', {className: 'btn line', href: 'https://www.ebay.com/sch/i.html?LH_Sold=1&LH_Complete=1&_nkw=' + encodeURIComponent('pokemon ' + n), target: '_blank', rel: 'noopener noreferrer'}, 'eBay sold listings'), pcFind(n)); };
+const pcFind = (t, cls = 'btn line') => el('a', {className: cls, href: 'https://www.pricecharting.com/search-products?type=prices&q=' + encodeURIComponent('pokemon ' + String(t).split('/')[0]), target: '_blank', rel: 'noopener noreferrer'}, 'Search PriceCharting');
 async function foundNumber(list, seen) {
   view = 'scan'; clear(); const mine = turn; result('work', 'Read ' + list[0], 'Finding the card', act('Stop', stopScan, true));
   try {
@@ -778,7 +832,7 @@ async function foundNumber(list, seen) {
   } catch (e) { if (mine === turn) scanTrouble(e, () => foundNumber(list, seen).then(ok => ok || notListed(list[0], seen.how, seen.thumb)), seen.how); return true; }
 }
 const choose = (hits, seen, head) => { pickCard(hits, seen, ''); result('choose', head, 'Tap yours below to see its prices.', again(seen.how)); };
-const stopScan = () => { clear(); view = 'home'; recents(); };
+const stopScan = back;
 async function identify(img, W, H, how) {
   const isCard = how !== 'Screenshot'; view = 'scan'; clear(); const mine = turn, work = (a, b) => { if (mine === turn) result('work', a, b, act('Stop', stopScan, true)); }; work('Reading the picture', isCard ? 'Looking for the card and its number' : 'Looking for the card’s number and the seller’s price');
   try {
@@ -808,8 +862,8 @@ async function fromFile(input, how) {
 }
 
 /* ---------- buttons ---------- */
-$('scan').onclick = () => openCam(); $('many').onclick = () => openCam(true); $('snap').onclick = take; $('stop').onclick = () => { if (RUN) return endRun(); closeCam(); view = 'home'; recents(); }; $('gear').onclick = async () => { if (RUN) await endRun(); if (stream) closeCam(); keyForm(); };
-$('mine').onclick = () => { if (RUN) return endRun(); if (stream) closeCam(); PENDING = null; view = 'mine'; clear(); recents(); $('recent').scrollIntoView({block: 'start', behavior: still2() ? 'auto' : 'smooth'}); };
+$('scan').onclick = () => openCam(); $('many').onclick = () => openCam(true); $('snap').onclick = take; $('stop').onclick = () => { if (RUN) return endRun(); back(); }; $('back').onclick = back; $('home').onclick = goHome; $('gear').onclick = async () => { if (RUN) await endRun(); if (stream) closeCam(); keyForm(); };
+$('mine').onclick = () => { if (RUN) return endRun(); if (stream) closeCam(); if (toMine()) return; PENDING = null; view = 'mine'; clear(); recents(); $('recent').scrollIntoView({block: 'start', behavior: still2() ? 'auto' : 'smooth'}); };
 $('shot').onclick = () => pickFile('fshot'); $('photo').onclick = () => pickFile('fphoto');
 $('fshot').onchange = e => fromFile(e.target, 'Screenshot'); $('fphoto').onchange = e => fromFile(e.target, 'Photo'); $('fback').onchange = e => restore(e.target);
 const find = async () => {
@@ -823,8 +877,8 @@ const find = async () => {
   } catch (e) { if (mine === turn) trouble(e, find); } finally { if (mine === turn || view === 'pick') busy(''); }
 };
 $('find').onsubmit = e => { e.preventDefault(); find(); };
-document.addEventListener('visibilitychange', () => { if (document.hidden && stream) { if (RUN) return endRun(); closeCam(); view = 'home'; recents(); } });
-load(); names(); fxReady(); setSizes(); setTimeout(wake, 300); setTimeout(fill, 2500); /* have the slow parts ready before the first scan */
+document.addEventListener('visibilitychange', () => { if (document.hidden && stream) { if (RUN) return endRun(); back(); } });
+load(); names().then(() => recents()); fxReady(); setSizes(); setTimeout(wake, 300); setTimeout(fill, 2500); /* have the slow parts ready before the first scan */
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 window.cardApp = {parseQuery, findTyped, identify, readPicture, readCard, crop, slabIn, plausible, askIn, judge, worthOf, tidy, fill, english, names, LIST, setRate: v => { rate = v; }};
 }

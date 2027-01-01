@@ -1,5 +1,5 @@
 /* Keeps the app itself on the phone so it opens at once and without a connection. Prices always come fresh. The list of scans and the card list are stored elsewhere, so an update never touches it. */
-const V = 'cards-4', FIXED = ['cabin.woff2', 'names.json', 'names-ja.json', 'reader.json', 'reader.bin', 'reader.wasm', 'icon-180.png', 'icon-192.png'], SHELL = ['./', 'index.html', 'manifest.webmanifest', 'reader-worker.js', ...FIXED];
+const V = 'cards-5', FIXED = ['cabin.woff2', 'names.json', 'names-ja.json', 'reader.json', 'reader.bin', 'reader.wasm', 'icon-180.png', 'icon-192.png'], SHELL = ['./', 'index.html', 'manifest.webmanifest', 'reader-worker.js', ...FIXED];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'no-cache'})))).then(() => skipWaiting())));
 /* the page reader is large and doesn't change, so bring it along from the old version */
 self.addEventListener('activate', e => e.waitUntil((async () => {
